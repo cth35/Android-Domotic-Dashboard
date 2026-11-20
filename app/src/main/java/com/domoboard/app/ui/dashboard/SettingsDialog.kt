@@ -86,6 +86,7 @@ fun SettingsDialog(
     var nightScreenOffEnabled by remember { mutableStateOf(initial.nightScreenOffEnabled) }
     var useRtspClientNative by remember { mutableStateOf(initial.useRtspClientNative) }
     var widgetUpdateFlashEnabled by remember { mutableStateOf(initial.widgetUpdateFlashEnabled) }
+    var cornerRadiusDp by remember { mutableStateOf(initial.widgetCornerRadiusDp) }
     var isAdminActive by remember { mutableStateOf(ScreenPowerController.isDeviceAdminActive(context)) }
 
     val adminLauncher = rememberLauncherForActivityResult(
@@ -306,6 +307,17 @@ fun SettingsDialog(
                     )
 
                     Spacer(Modifier.height(24.dp))
+                    Text(text = "Apparence des widgets", color = TextPrimary, fontSize = 16.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Rayon de courbure des angles des widgets (en dp).",
+                        color = TextSecondary,
+                        fontSize = 11.sp
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    RadiusStepper(label = "Arrondi des angles", radius = cornerRadiusDp, onChange = { cornerRadiusDp = it })
+
+                    Spacer(Modifier.height(24.dp))
                     Text(text = "Gestion des pages", color = TextPrimary, fontSize = 16.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -397,7 +409,8 @@ fun SettingsDialog(
                                             nightBrightness = (nightBrightnessPercent / 100f).coerceIn(0.01f, 1f),
                                             nightScreenOffEnabled = nightScreenOffEnabled,
                                             useRtspClientNative = useRtspClientNative,
-                                            widgetUpdateFlashEnabled = widgetUpdateFlashEnabled
+                                            widgetUpdateFlashEnabled = widgetUpdateFlashEnabled,
+                                            widgetCornerRadiusDp = cornerRadiusDp
                                         )
                                         ScreenPowerController.scheduleAlarms(context, newSettings)
                                         onSave(newSettings)
@@ -468,6 +481,26 @@ private fun PercentStepper(label: String, percent: Int, onChange: (Int) -> Unit)
             }
             Text(text = "$percent%", color = TextPrimary, fontSize = 14.sp)
             IconButton(onClick = { onChange((percent + 5).coerceAtMost(100)) }) {
+                Icon(Icons.Filled.Add, contentDescription = "Augmenter", tint = TextPrimary, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun RadiusStepper(label: String, radius: Int, onChange: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = label, color = TextSecondary, fontSize = 11.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { onChange((radius - 2).coerceAtLeast(0)) }) {
+                Icon(Icons.Filled.Remove, contentDescription = "Diminuer", tint = TextPrimary, modifier = Modifier.size(16.dp))
+            }
+            Text(text = "$radius dp", color = TextPrimary, fontSize = 14.sp)
+            IconButton(onClick = { onChange((radius + 2).coerceAtMost(32)) }) {
                 Icon(Icons.Filled.Add, contentDescription = "Augmenter", tint = TextPrimary, modifier = Modifier.size(16.dp))
             }
         }

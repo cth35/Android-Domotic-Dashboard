@@ -181,6 +181,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                             sunrise = sunrise,
                             sunset = sunset,
                             globalFlashEnabled = config.settings.widgetUpdateFlashEnabled,
+                            cornerRadiusDp = config.settings.widgetCornerRadiusDp,
                             onClick = when {
                                 isEditMode -> null
                                 widgetConfig.widgetType == WidgetType.WEATHER || widgetConfig.widgetType == WidgetType.FORECAST ->
@@ -619,77 +620,54 @@ private fun DashboardGrid(
                 val widthDp = with(density) { (cellPx * widget.w + gapPx * (widget.w - 1)).toDp() }
                 val heightDp = with(density) { (cellHeightPx * widget.h + gapPx * (widget.h - 1)).toDp() }
 
-                if (isBeingDragged) {
-                    // Follows the finger without lag
-                    val committedOffsetX = with(density) { (cellStepPx * widget.x).toDp() }
-                    val committedOffsetY = with(density) { (cellHeightStepPx * widget.y).toDp() }
-                    val rawOffsetX = with(density) { dragState!!.rawOffsetPx.x.toDp() }
-                    val rawOffsetY = with(density) { dragState!!.rawOffsetPx.y.toDp() }
+                val targetRect = dragState?.preview?.get(widget.id)
+                    ?: GridEngine.Rect(widget.x, widget.y, widget.w, widget.h)
+                val targetOffsetX = with(density) { (cellStepPx * targetRect.x).toDp() }
+                val targetOffsetY = with(density) { (cellHeightStepPx * targetRect.y).toDp() }
 
-                    Box(
-                        modifier = Modifier
-                            .offset(x = committedOffsetX + rawOffsetX, y = committedOffsetY + rawOffsetY)
-                            .size(width = widthDp, height = heightDp)
-                            .zIndex(10f)
-                            .alpha(0.6f)
-                    ) {
-                        content(widget)
-                        if (isEditMode) {
-                            EditOverlay(
-                                widget = widget,
-                                allWidgets = widgets,
-                                columns = columns,
-                                cellStepPx = cellStepPx,
-                                cellHeightStepPx = cellHeightStepPx,
-                                onMovePreview = { preview, rawPx ->
-                                    dragState = DragUiState(widget.id, preview, rawPx)
-                                },
-                                onMoveCommit = { preview ->
-                                    onMoveCommit(preview)
-                                    dragState = null
-                                },
-                                onMoveCancel = { dragState = null },
-                                onResizeUpdate = onResizeUpdate,
-                                onDelete = { onDeleteWidget(widget.id) },
-                                onEditName = { onEditWidgetName(widget) }
-                            )
-                        }
-                    }
+                val animatedOffsetX by animateDpAsState(targetOffsetX, label = "widgetOffsetX")
+                val animatedOffsetY by animateDpAsState(targetOffsetY, label = "widgetOffsetY")
+
+                val finalX = if (isBeingDragged) {
+                    val startOffsetX = with(density) { (cellStepPx * dragState!!.startX).toDp() }
+                    startOffsetX + with(density) { dragState!!.rawOffsetPx.x.toDp() }
                 } else {
-                    val targetRect = dragState?.preview?.get(widget.id)
-                        ?: GridEngine.Rect(widget.x, widget.y, widget.w, widget.h)
-                    val targetOffsetX = with(density) { (cellStepPx * targetRect.x).toDp() }
-                    val targetOffsetY = with(density) { (cellHeightStepPx * targetRect.y).toDp() }
-                    val animatedOffsetX by animateDpAsState(targetOffsetX, label = "widgetOffsetX")
-                    val animatedOffsetY by animateDpAsState(targetOffsetY, label = "widgetOffsetY")
+                    animatedOffsetX
+                }
+                val finalY = if (isBeingDragged) {
+                    val startOffsetY = with(density) { (cellHeightStepPx * dragState!!.startY).toDp() }
+                    startOffsetY + with(density) { dragState!!.rawOffsetPx.y.toDp() }
+                } else {
+                    animatedOffsetY
+                }
 
-                    Box(
-                        modifier = Modifier
-                            .offset(x = animatedOffsetX, y = animatedOffsetY)
-                            .size(width = widthDp, height = heightDp)
-                    ) {
-                        content(widget)
+                Box(
+                    modifier = Modifier
+                        .offset(x = finalX, y = finalY)
+                        .size(width = widthDp, height = heightDp)
+                        .let { if (isBeingDragged) it.zIndex(10f).alpha(0.6f) else it }
+                ) {
+                    content(widget)
 
-                        if (isEditMode) {
-                            EditOverlay(
-                                widget = widget,
-                                allWidgets = widgets,
-                                columns = columns,
-                                cellStepPx = cellStepPx,
-                                cellHeightStepPx = cellHeightStepPx,
-                                onMovePreview = { preview, rawPx ->
-                                    dragState = DragUiState(widget.id, preview, rawPx)
-                                },
-                                onMoveCommit = { preview ->
-                                    onMoveCommit(preview)
-                                    dragState = null
-                                },
-                                onMoveCancel = { dragState = null },
-                                onResizeUpdate = onResizeUpdate,
-                                onDelete = { onDeleteWidget(widget.id) },
-                                onEditName = { onEditWidgetName(widget) }
-                            )
-                        }
+                    if (isEditMode) {
+                        EditOverlay(
+                            widget = widget,
+                            allWidgets = widgets,
+                            columns = columns,
+                            cellStepPx = cellStepPx,
+                            cellHeightStepPx = cellHeightStepPx,
+                            onMovePreview = { preview, rawPx, sX, sY ->
+                                dragState = DragUiState(widget.id, preview, rawPx, sX, sY)
+                            },
+                            onMoveCommit = { preview ->
+                                onMoveCommit(preview)
+                                dragState = null
+                            },
+                            onMoveCancel = { dragState = null },
+                            onResizeUpdate = onResizeUpdate,
+                            onDelete = { onDeleteWidget(widget.id) },
+                            onEditName = { onEditWidgetName(widget) }
+                        )
                     }
                 }
             }
@@ -701,7 +679,9 @@ private fun DashboardGrid(
 private data class DragUiState(
     val draggedId: String,
     val preview: Map<String, GridEngine.Rect>,
-    val rawOffsetPx: Offset
+    val rawOffsetPx: Offset,
+    val startX: Int,
+    val startY: Int
 )
 
 /**
@@ -725,7 +705,7 @@ private fun EditOverlay(
     columns: Int,
     cellStepPx: Float,
     cellHeightStepPx: Float,
-    onMovePreview: (Map<String, GridEngine.Rect>, Offset) -> Unit,
+    onMovePreview: (Map<String, GridEngine.Rect>, Offset, Int, Int) -> Unit,
     onMoveCommit: (Map<String, GridEngine.Rect>) -> Unit,
     onMoveCancel: () -> Unit,
     onResizeUpdate: (String, GridEngine.Rect) -> Unit,
@@ -751,7 +731,8 @@ private fun EditOverlay(
                             startX = latestWidget.value.x
                             startY = latestWidget.value.y
                             moveAccum = Offset.Zero
-                            lastPreview = null
+                            lastPreview = emptyMap()
+                            onMovePreview(emptyMap(), Offset.Zero, startX, startY)
                         },
                         onDrag = { change, dragAmount ->
                             change.consume()
@@ -774,7 +755,7 @@ private fun EditOverlay(
                                 columns = columns
                             )
                             lastPreview = preview
-                            onMovePreview(preview, moveAccum)
+                            onMovePreview(preview, moveAccum, startX, startY)
                         },
                         onDragEnd = {
                             lastPreview?.let { onMoveCommit(it) } ?: onMoveCancel()

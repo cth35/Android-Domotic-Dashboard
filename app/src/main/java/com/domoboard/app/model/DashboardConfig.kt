@@ -55,7 +55,10 @@ data class AppSettings(
     val useRtspClientNative: Boolean = false,
 
     // --- Update Flash Animation ---
-    val widgetUpdateFlashEnabled: Boolean = false
+    val widgetUpdateFlashEnabled: Boolean = false,
+
+    // --- Widget Shape ---
+    val widgetCornerRadiusDp: Int = 12
 )
 
 @Serializable

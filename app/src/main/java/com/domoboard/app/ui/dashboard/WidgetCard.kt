@@ -111,6 +111,7 @@ fun WidgetCard(
     sunrise: String? = null,
     sunset: String? = null,
     globalFlashEnabled: Boolean = false,
+    cornerRadiusDp: Int = 12,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onShutterOpen: (() -> Unit)? = null,
@@ -160,11 +161,11 @@ fun WidgetCard(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(cornerRadiusDp.dp))
             .background(backgroundColor)
             .let {
                 if (flashAlpha > 0f) {
-                    it.border(2.dp, glowColor.copy(alpha = flashAlpha), RoundedCornerShape(12.dp))
+                    it.border(2.dp, glowColor.copy(alpha = flashAlpha), RoundedCornerShape(cornerRadiusDp.dp))
                 } else it
             }
             .let {
@@ -413,21 +414,34 @@ private fun WeatherContent(state: WidgetLiveState.Weather?) {
             lineHeight = 32.sp
         )
         Text(
-            text = buildAnnotatedString {
-                append(state?.let { "${it.condition} · ${it.min}°/${it.max}°" } ?: "Chargement...")
-                if (state?.vigilanceColorName != null) {
-                    append(" · ")
-                    withStyle(SpanStyle(color = vigilanceColor, fontWeight = FontWeight.Bold)) {
-                        append("Vig. ${state.vigilanceColorName}")
-                    }
-                }
-            },
+            text = state?.let { "${it.condition} · ${it.min}°/${it.max}°" } ?: "Chargement...",
             color = TextSecondary,
             fontSize = 9.sp,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        
+        if (state != null && state.vigilanceLevel != null && state.vigilanceLevel > 1) {
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = vigilanceColor, fontWeight = FontWeight.Bold)) {
+                        val phenos = state.vigilancePhenomenons.map { it.first }.distinct()
+                        if (phenos.isNotEmpty()) {
+                            append("⚠️ ${state.vigilanceColorName} : ${phenos.joinToString(" · ")}")
+                        } else {
+                            append("⚠️ Vigilance ${state.vigilanceColorName}")
+                        }
+                    }
+                },
+                color = vigilanceColor,
+                fontSize = 9.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
