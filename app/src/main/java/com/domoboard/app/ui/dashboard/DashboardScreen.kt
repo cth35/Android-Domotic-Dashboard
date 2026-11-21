@@ -415,13 +415,26 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
         EditWidgetNameDialog(
             widgetType = widget.widgetType,
             currentSensorMode = widget.source?.sensorMode,
+            currentSparklineGradient = widget.source?.sparklineGradient,
+            currentSparklineMinTemp = widget.source?.sparklineMinTemp,
+            currentSparklineMaxTemp = widget.source?.sparklineMaxTemp,
             currentLabel = widget.label ?: "",
             currentBackgroundColor = widget.backgroundColor,
             currentBackgroundAlpha = widget.backgroundAlpha,
             currentUpdateFlashEnabled = widget.updateFlashEnabled,
             fallbackName = entry?.fallbackName,
-            onSave = { newLabel, newBgColor, newBgAlpha, newSensorMode, newUpdateFlashEnabled ->
-                viewModel.updateWidgetConfig(widget.id, newLabel, newBgColor, newBgAlpha, newSensorMode, newUpdateFlashEnabled)
+            onSave = { newLabel, newBgColor, newBgAlpha, newSensorMode, newUpdateFlashEnabled, sparklineGradient, sparklineMinTemp, sparklineMaxTemp ->
+                viewModel.updateWidgetConfig(
+                    widgetId = widget.id,
+                    newLabel = newLabel,
+                    newBackgroundColor = newBgColor,
+                    newBackgroundAlpha = newBgAlpha,
+                    newSensorMode = newSensorMode,
+                    newUpdateFlashEnabled = newUpdateFlashEnabled,
+                    sparklineGradient = sparklineGradient,
+                    sparklineMinTemp = sparklineMinTemp,
+                    sparklineMaxTemp = sparklineMaxTemp
+                )
                 renameWidgetTarget = null
             },
             onDismiss = { renameWidgetTarget = null }

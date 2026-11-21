@@ -652,7 +652,17 @@ class DashboardViewModel(
 
     fun updateWidgetLabel(widgetId: String, newLabel: String) {
         val widget = repository.current().findWidget(widgetId)
-        updateWidgetConfig(widgetId, newLabel, widget?.backgroundColor, widget?.backgroundAlpha, widget?.source?.sensorMode, widget?.updateFlashEnabled)
+        updateWidgetConfig(
+            widgetId,
+            newLabel,
+            widget?.backgroundColor,
+            widget?.backgroundAlpha,
+            widget?.source?.sensorMode,
+            widget?.updateFlashEnabled,
+            widget?.source?.sparklineGradient,
+            widget?.source?.sparklineMinTemp,
+            widget?.source?.sparklineMaxTemp
+        )
     }
 
     fun updateWidgetConfig(
@@ -661,7 +671,10 @@ class DashboardViewModel(
         newBackgroundColor: String?,
         newBackgroundAlpha: Float?,
         newSensorMode: String? = null,
-        newUpdateFlashEnabled: Boolean? = null
+        newUpdateFlashEnabled: Boolean? = null,
+        sparklineGradient: Boolean? = null,
+        sparklineMinTemp: Float? = null,
+        sparklineMaxTemp: Float? = null
     ) {
         val current = repository.current()
         val pageIndex = current.pageIndexOf(widgetId) ?: return
@@ -673,8 +686,20 @@ class DashboardViewModel(
 
         val updatedWidgets = page.widgets.map { widget ->
             if (widget.id == widgetId) {
-                val updatedSource = widget.source?.copy(sensorMode = trimmedSensorMode)
-                    ?: if (trimmedSensorMode != null) WidgetSource(sensorMode = trimmedSensorMode) else null
+                val hasSourceParams = trimmedSensorMode != null || sparklineGradient == true || sparklineMinTemp != null || sparklineMaxTemp != null
+                val updatedSource = widget.source?.copy(
+                    sensorMode = trimmedSensorMode,
+                    sparklineGradient = sparklineGradient,
+                    sparklineMinTemp = sparklineMinTemp,
+                    sparklineMaxTemp = sparklineMaxTemp
+                ) ?: if (hasSourceParams) {
+                    WidgetSource(
+                        sensorMode = trimmedSensorMode,
+                        sparklineGradient = sparklineGradient,
+                        sparklineMinTemp = sparklineMinTemp,
+                        sparklineMaxTemp = sparklineMaxTemp
+                    )
+                } else null
                 widget.copy(
                     label = trimmedLabel,
                     backgroundColor = trimmedColor,

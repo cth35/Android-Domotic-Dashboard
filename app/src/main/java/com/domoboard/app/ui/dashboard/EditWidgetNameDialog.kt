@@ -77,12 +77,15 @@ private val QUICK_BG_COLORS = listOf(
 fun EditWidgetNameDialog(
     widgetType: WidgetType = WidgetType.UNKNOWN,
     currentSensorMode: String? = null,
+    currentSparklineGradient: Boolean? = null,
+    currentSparklineMinTemp: Float? = null,
+    currentSparklineMaxTemp: Float? = null,
     currentLabel: String,
     currentBackgroundColor: String? = null,
     currentBackgroundAlpha: Float? = null,
     currentUpdateFlashEnabled: Boolean? = null,
     fallbackName: String?,
-    onSave: (label: String, backgroundColor: String?, backgroundAlpha: Float?, sensorMode: String?, updateFlashEnabled: Boolean) -> Unit,
+    onSave: (label: String, backgroundColor: String?, backgroundAlpha: Float?, sensorMode: String?, updateFlashEnabled: Boolean, sparklineGradient: Boolean?, sparklineMinTemp: Float?, sparklineMaxTemp: Float?) -> Unit,
     onDismiss: () -> Unit
 ) {
     var labelText by remember { mutableStateOf(currentLabel) }
@@ -90,6 +93,9 @@ fun EditWidgetNameDialog(
     var alphaValue by remember { mutableFloatStateOf(currentBackgroundAlpha ?: 1.0f) }
     var sensorModeText by remember { mutableStateOf(currentSensorMode ?: "temp") }
     var updateFlashEnabled by remember { mutableStateOf(currentUpdateFlashEnabled ?: true) }
+    var sparklineGradient by remember { mutableStateOf(currentSparklineGradient == true) }
+    var sparklineMinTempText by remember { mutableStateOf(currentSparklineMinTemp?.toString() ?: "16") }
+    var sparklineMaxTempText by remember { mutableStateOf(currentSparklineMaxTemp?.toString() ?: "28") }
     // Auto-expand the palette when the current color is a custom/non-quick one
     var showAllColors by remember {
         mutableStateOf(
@@ -110,13 +116,19 @@ fun EditWidgetNameDialog(
     val isDirty = labelText.isNotBlank() ||
             colorHexText.isNotBlank() ||
             alphaValue < 0.99f ||
-            sensorModeText != "temp"
+            sensorModeText != "temp" ||
+            sparklineGradient ||
+            sparklineMinTempText != "16" ||
+            sparklineMaxTempText != "28"
 
     fun resetForm() {
         labelText = ""
         colorHexText = ""
         alphaValue = 1.0f
         sensorModeText = "temp"
+        sparklineGradient = false
+        sparklineMinTempText = "16"
+        sparklineMaxTempText = "28"
         showAllColors = false
     }
 
@@ -431,6 +443,83 @@ fun EditWidgetNameDialog(
                     )
                 }
 
+                // --- Sparkline Temperature Gradient ---
+                if (widgetType == WidgetType.THERMOSTAT || widgetType == WidgetType.SENSOR) {
+                    Spacer(Modifier.height(20.dp))
+                    SectionLabel("Gradient Sparkline (Température)")
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(SurfaceVariantDark)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = "Colorer en gradient (Bleu → Rouge)", color = TextPrimary, fontSize = 14.sp)
+                            Text(text = "Adapte la couleur de la courbe selon la température", color = TextSecondary, fontSize = 11.sp)
+                        }
+                        Switch(
+                            checked = sparklineGradient,
+                            onCheckedChange = { sparklineGradient = it },
+                            colors = SwitchDefaults.colors(checkedTrackColor = AccentBlue)
+                        )
+                    }
+
+                    if (sparklineGradient) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Seuil min (°C)", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.height(4.dp))
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(SurfaceVariantDark)
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    BasicTextField(
+                                        value = sparklineMinTempText,
+                                        onValueChange = { sparklineMinTempText = it },
+                                        textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
+                                        cursorBrush = SolidColor(AccentBlue),
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Seuil max (°C)", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.height(4.dp))
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(SurfaceVariantDark)
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    BasicTextField(
+                                        value = sparklineMaxTempText,
+                                        onValueChange = { sparklineMaxTempText = it },
+                                        textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
+                                        cursorBrush = SolidColor(AccentBlue),
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 Spacer(Modifier.height(12.dp))
             }
 
@@ -469,7 +558,10 @@ fun EditWidgetNameDialog(
                                 colorHexText.ifBlank { null },
                                 if (alphaValue < 0.99f) alphaValue else 1.0f,
                                 sensorModeText.ifBlank { "temp" },
-                                updateFlashEnabled
+                                updateFlashEnabled,
+                                sparklineGradient,
+                                sparklineMinTempText.toFloatOrNull(),
+                                sparklineMaxTempText.toFloatOrNull()
                             )
                         }
                         .padding(vertical = 13.dp),

@@ -259,6 +259,8 @@ The repository includes a complete GitHub Actions workflow for automated buildin
 
 - Supported on `THERMOSTAT` widgets and `SENSOR` widgets (explicitly enabled in JSON via `"showSparkline": true` in `WidgetSource`).
 - Fetches 24-hour historical graph data from Domoticz (`param=graph`, supporting `sensor=Percentage`, `counter`, `general`, `temp`) and renders a smooth sparkline.
+- **Temperature Gradient Coloring**: Optional multi-stop color gradient for temperature sparklines (`"sparklineGradient": true`), transitioning smoothly from **White** (very cold) → **Blue** → **Green** (comfort / midpoint between min and max) → **Orange** → **Red** (hot).
+- **Configurable Thresholds**: Customizable minimum and maximum temperature thresholds (`"sparklineMinTemp"`, `"sparklineMaxTemp"`, supporting negative temperatures), fully editable from the widget customization dialog in edit mode.
 - Fully dynamic: modifying the JSON configuration immediately triggers a data fetch without reloading the app.
 
 ## Neon Update Flash Animation

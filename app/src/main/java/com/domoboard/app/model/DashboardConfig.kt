@@ -113,5 +113,8 @@ data class WidgetSource(
     val selectorIcons: Map<String, String>? = null, // Level -> icon_name (snake_case)
     val showStatus: Boolean? = true,     // Whether to show the current level name
     val highlightActive: Boolean? = true, // Whether to highlight the currently active level
-    val showSparkline: Boolean? = null   // Whether to show 24h sparkline graph on SENSOR widgets
+    val showSparkline: Boolean? = null,   // Whether to show 24h sparkline graph on SENSOR widgets
+    val sparklineGradient: Boolean? = null, // Whether to color temperature sparklines in gradient (blue to red)
+    val sparklineMinTemp: Float? = null,    // Min temperature threshold for gradient (e.g. 16°C)
+    val sparklineMaxTemp: Float? = null     // Max temperature threshold for gradient (e.g. 28°C)
 )

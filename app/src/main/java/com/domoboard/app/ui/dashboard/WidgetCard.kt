@@ -216,7 +216,7 @@ fun WidgetCard(
                         WidgetType.FORECAST -> ForecastContent(state as? WidgetLiveState.Forecast)
                         WidgetType.LIGHT, WidgetType.DIMMER, WidgetType.COLOR_LIGHT ->
                             LightContent(config, light)
-                        WidgetType.THERMOSTAT -> ThermostatContent(state as? WidgetLiveState.Thermostat, sparkline)
+                        WidgetType.THERMOSTAT -> ThermostatContent(config, state as? WidgetLiveState.Thermostat, sparkline)
                         WidgetType.SHUTTER -> if (config.source?.shutterStyle == "toggle") {
                             ShutterToggleContent(state as? WidgetLiveState.Shutter)
                         } else {
@@ -586,7 +586,7 @@ private fun LightContent(config: WidgetConfig, state: WidgetLiveState.Light?) {
 }
 
 @Composable
-private fun ThermostatContent(state: WidgetLiveState.Thermostat?, sparkline: List<Float>?) {
+private fun ThermostatContent(config: WidgetConfig, state: WidgetLiveState.Thermostat?, sparkline: List<Float>?) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -604,6 +604,9 @@ private fun ThermostatContent(state: WidgetLiveState.Thermostat?, sparkline: Lis
             Sparkline(
                 values = sparkline,
                 color = AccentOrange,
+                gradient = config.source?.sparklineGradient == true,
+                minTemp = config.source?.sparklineMinTemp,
+                maxTemp = config.source?.sparklineMaxTemp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(20.dp)
@@ -813,6 +816,9 @@ private fun SensorContent(config: WidgetConfig, state: WidgetLiveState.Sensor?, 
             Sparkline(
                 values = sparkline,
                 color = tintForSensorKind(state?.kind ?: SensorKind.GENERIC),
+                gradient = config.source?.sparklineGradient == true,
+                minTemp = config.source?.sparklineMinTemp,
+                maxTemp = config.source?.sparklineMaxTemp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(20.dp)
@@ -1007,8 +1013,39 @@ private fun SceneContent(state: WidgetLiveState.Scene?) {
     }
 }
 
+private fun temperatureColorForFraction(fraction: Float): Color {
+    val stops = listOf(
+        0.0f to Color.White,
+        0.25f to Color(0xFF3B82F6), // Blue
+        0.5f to Color(0xFF10B981),  // Green (comfort)
+        0.75f to Color(0xFFF59E0B), // Orange
+        1.0f to Color(0xFFEF4444)   // Red
+    )
+
+    val clamped = fraction.coerceIn(0f, 1f)
+    if (clamped <= stops.first().first) return stops.first().second
+    if (clamped >= stops.last().first) return stops.last().second
+
+    for (i in 0 until stops.size - 1) {
+        val (pos1, col1) = stops[i]
+        val (pos2, col2) = stops[i + 1]
+        if (clamped in pos1..pos2) {
+            val localFraction = (clamped - pos1) / (pos2 - pos1)
+            return androidx.compose.ui.graphics.lerp(col1, col2, localFraction)
+        }
+    }
+    return Color(0xFF10B981)
+}
+
 @Composable
-private fun Sparkline(values: List<Float>, color: Color, modifier: Modifier = Modifier) {
+private fun Sparkline(
+    values: List<Float>,
+    color: Color,
+    modifier: Modifier = Modifier,
+    gradient: Boolean = false,
+    minTemp: Float? = null,
+    maxTemp: Float? = null
+) {
     if (values.size < 2) return
 
     val minValue = values.min()
@@ -1017,18 +1054,47 @@ private fun Sparkline(values: List<Float>, color: Color, modifier: Modifier = Mo
 
     Canvas(modifier = modifier) {
         val stepX = size.width / (values.size - 1)
-        val path = Path()
-        values.forEachIndexed { index, value ->
-            val x = index * stepX
-            val normalized = (value - minValue) / range
-            val y = size.height - (normalized * size.height)
-            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+
+        if (gradient) {
+            val tMin = minTemp ?: minValue
+            val tMax = maxTemp ?: maxValue
+            val tRange = (tMax - tMin).takeIf { it > 0.01f } ?: range
+
+            for (i in 0 until values.size - 1) {
+                val v1 = values[i]
+                val v2 = values[i + 1]
+                val avgV = (v1 + v2) / 2f
+                val fraction = ((avgV - tMin) / tRange).coerceIn(0f, 1f)
+
+                val segmentColor = temperatureColorForFraction(fraction)
+
+                val x1 = i * stepX
+                val y1 = size.height - (((v1 - minValue) / range) * size.height)
+                val x2 = (i + 1) * stepX
+                val y2 = size.height - (((v2 - minValue) / range) * size.height)
+
+                drawLine(
+                    color = segmentColor,
+                    start = androidx.compose.ui.geometry.Offset(x1, y1),
+                    end = androidx.compose.ui.geometry.Offset(x2, y2),
+                    strokeWidth = 1.5.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+            }
+        } else {
+            val path = Path()
+            values.forEachIndexed { index, value ->
+                val x = index * stepX
+                val normalized = (value - minValue) / range
+                val y = size.height - (normalized * size.height)
+                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            drawPath(
+                path = path,
+                color = color,
+                style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
         }
-        drawPath(
-            path = path,
-            color = color,
-            style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-        )
     }
 }
 
