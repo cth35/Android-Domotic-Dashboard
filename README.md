@@ -49,6 +49,10 @@ widgets, dark theme by default, screen kept always on.
   - **Custom Label**: Change the widget's title or reset it to revert to the default Domoticz device name (`fallbackName`).
   - **Custom Background Color**: Pick a background color from a 30-preset responsive palette (Neutrals, Reds, Greens, Blues, Yellows/Violets) or enter a custom RGB `#HEX` code.
   - **Opacity / Alpha Slider**: Adjust card background transparency from `0%` (fully transparent) to `100%` (fully opaque).
+  - **Corner Radius**: Configure the global widget corner radius from the settings dialog (0 to 32 dp).
+  - **Sensor Display**: For sensor widgets, choose temperature, humidity or both.
+  - **Sparkline**: Enable the 24-hour graph and, for temperature sensors, configure gradient colors and minimum/maximum thresholds.
+  - **Update Flash**: Enable or disable the neon update border independently for each widget.
   - **Live Preview Box**: Real-time visualization of card color, transparency, and text inside the dialog.
 - The candidate placement is recalculated on every drag event and validated
   via `GridEngine.isValidPlacement` (free-form system: no automatic rearrangement). If invalid, the widget stays
@@ -59,13 +63,24 @@ widgets, dark theme by default, screen kept always on.
 - Normal taps (light toggle) are disabled during editing to avoid accidental
   triggers during a drag.
 
-`WidgetCard` displays 7 types: weather, light, thermostat, shutter, lock,
-camera, selector (Material Design icons as placeholders, to be replaced with
-Android-Iconics + FontAwesome). Dark theme (`ui/theme/`) taken from the
-approved mockups. `MainActivity` sets the `FLAG_KEEP_SCREEN_ON` flag (wall
-display). `usesCleartextTraffic="true"` is set in the manifest, necessary
-because Domoticz typically runs over plain HTTP on the local network
-(blocked by default since Android 9).
+`WidgetCard` supports the following types:
+
+- **Weather** and **Forecast**: Open-Meteo current weather and 7-day forecast.
+- **Camera**: JPEG snapshot and optional full-screen RTSP stream.
+- **Light**, **Dimmer** and **Color Light**: on/off, brightness and color controls.
+- **Thermostat**: setpoint adjustment.
+- **Shutter**: open/stop/close or toggle mode.
+- **Lock**: toggle or binary lock/contact state.
+- **Sensor**: temperature, humidity or combined values.
+- **Scene**: scene triggering and Domoticz group control.
+- **Selector**: button row or level selection.
+- **Binary sensor**: read-only binary state.
+- **Clock**: local current time and date.
+
+Dark theme (`ui/theme/`) follows the approved mockups. `MainActivity` sets
+the `FLAG_KEEP_SCREEN_ON` flag for wall-display use and
+`usesCleartextTraffic="true"` is set in the manifest because Domoticz usually
+runs over plain HTTP on the local network (blocked by default by Android 9+).
 
 ### Testing with a real Domoticz server
 
@@ -272,10 +287,53 @@ The repository includes a complete GitHub Actions workflow for automated buildin
 ## Domoticz interactions in the UI
 
 - **Light**: tap = toggle on/off.
+- **Dimmer / Color light**: tap = toggle on/off; long press = brightness adjustment; color lights also support a preset color palette.
 - **Shutter**: `"buttons"` (Open/Stop/Close) or `"toggle"` style.
 - **Lock**: tap = toggle locked/unlocked.
 - **Thermostat**: tap opens setpoint adjust modal.
 - **Selector switch**: opens level selection modal or direct button row.
+- **Scene**: tap triggers the scene or toggles a Domoticz group.
+- **Sensor**: optional temperature/humidity display and 24-hour sparkline.
+- **Binary sensor**: read-only state display.
+- **Clock**: local time and date, available through widget discovery as a system widget.
+
+## Night mode and screen power
+
+The settings dialog can schedule a configurable night period:
+
+- Dimming and brightness reduction work without special Android permissions.
+- The start/end hours can cross midnight.
+- Optional real screen shutdown uses Android Device Admin rights and
+  `lockNow()`.
+- The app requests the rights explicitly; it never activates Device Admin
+  automatically.
+- Android exact-alarm permissions and manufacturer-specific background
+  restrictions may limit reliable shutdown. Wake-up is implemented as a
+  restart of `MainActivity`; a configured lock screen may intercept it.
+
+## Camera and RTSP playback
+
+Camera widgets can combine a periodically refreshed JPEG snapshot with a
+full-screen RTSP stream. The stream player can use:
+
+- **libVLC** (default), for the broadest compatibility.
+- **Native RTSP client** (experimental), a lower-latency option selected
+  globally in settings or for an individual camera widget.
+
+The JPEG poster remains visible until the first video frame is ready. The
+RTSP player is released when the full-screen modal closes.
+
+## Global appearance and widget settings
+
+The settings dialog also provides:
+
+- Global Domoticz host, port, credentials and HTTP/HTTPS mode.
+- Browser URL for the embedded configuration editor.
+- The 24-hour update flash animation, enabled globally with an optional
+  per-widget override.
+- A global widget corner radius, from 0 to 32 dp.
+- Camera RTSP playback strategy.
+- Page management and page-grid configuration.
 
 ## Embedded HTTP server (browser-based editing)
 
