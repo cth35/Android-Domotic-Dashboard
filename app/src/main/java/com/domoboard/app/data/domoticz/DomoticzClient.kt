@@ -3,6 +3,7 @@ package com.domoboard.app.data.domoticz
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.android.Android
+import io.ktor.client.plugins.timeout
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.providers.BasicAuthCredentials
 import io.ktor.client.plugins.auth.providers.basic
@@ -25,6 +26,8 @@ class DomoticzClient(private val config: DomoticzConfig) {
     private val httpClient = HttpClient(Android) {
         expectSuccess = false
 
+        install(io.ktor.client.plugins.HttpTimeout)
+
         install(ContentNegotiation) {
             json(Json {
                 ignoreUnknownKeys = true
@@ -43,6 +46,40 @@ class DomoticzClient(private val config: DomoticzConfig) {
                 }
             }
         }
+    }
+
+    enum class ConnectionTestResult { SUCCESS, AUTH_FAILED, INVALID_RESPONSE, UNREACHABLE }
+
+    /** Read-only authenticated API probe, independent of the active dashboard client. */
+    suspend fun testConnection(): ConnectionTestResult = try {
+        kotlinx.coroutines.withTimeoutOrNull(10_000) {
+            val response = httpClient.get("${config.baseUrl}/json.htm") {
+                timeout {
+                    requestTimeoutMillis = 10_000
+                    connectTimeoutMillis = 10_000
+                    socketTimeoutMillis = 10_000
+                }
+                parameter("type", "command")
+                parameter("param", "getdevices")
+                parameter("filter", "all")
+                parameter("used", "true")
+            }
+            when (response.status.value) {
+                401, 403 -> ConnectionTestResult.AUTH_FAILED
+                in 200..299 -> {
+                    val payload = response.body<kotlinx.serialization.json.JsonObject>()
+                    val status = (payload["status"] as? kotlinx.serialization.json.JsonPrimitive)?.content
+                    if (status == "OK") ConnectionTestResult.SUCCESS else ConnectionTestResult.INVALID_RESPONSE
+                }
+                else -> ConnectionTestResult.INVALID_RESPONSE
+            }
+        } ?: ConnectionTestResult.UNREACHABLE
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (_: java.io.IOException) {
+        ConnectionTestResult.UNREACHABLE
+    } catch (_: Exception) {
+        ConnectionTestResult.INVALID_RESPONSE
     }
 
     /** Retrieves the current state of a device via its Domoticz idx. */

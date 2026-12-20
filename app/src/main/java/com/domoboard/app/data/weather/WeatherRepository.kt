@@ -1,5 +1,7 @@
 package com.domoboard.app.data.weather
 
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import com.domoboard.app.data.ForecastDay
 import com.domoboard.app.data.WidgetLiveState
 import com.domoboard.app.data.WidgetStateEntry
@@ -16,6 +18,10 @@ class WeatherRepository(private val client: OpenMeteoClient) {
 
     private val meteoFranceClient = MeteoFranceClient()
 
+    private companion object {
+        const val TAG = "WeatherRepository"
+    }
+
     /**
      * Weather changes slowly: no need to poll as often as
      * Domoticz. 5 minutes by default, largely sufficient and avoids
@@ -31,6 +37,7 @@ class WeatherRepository(private val client: OpenMeteoClient) {
         pollIntervalMs: Long = 5 * 60_000L
     ): Flow<Map<String, WidgetStateEntry>> = flow {
         val weatherWidgets = widgets.filter { it.source?.provider == "open-meteo" }
+        Log.i(TAG, "Weather polling: widgets=${weatherWidgets.size}, meteoFranceApiKeyConfigured=${!meteoFranceApiKey.isNullOrBlank()}")
         if (weatherWidgets.isEmpty()) {
             emit(emptyMap())
             return@flow
@@ -44,7 +51,11 @@ class WeatherRepository(private val client: OpenMeteoClient) {
                 for (widget in weatherWidgets) {
                     val lat = widget.source?.latitude
                     val lon = widget.source?.longitude
-                    if (lat == null || lon == null) continue
+                    if (lat == null || lon == null) {
+                        Log.w(TAG, "Weather skipped: widget=${widget.id}, missing coordinates")
+                        continue
+                    }
+                    Log.i(TAG, "Weather refresh: widget=${widget.id}, department=${widget.source?.department ?: "missing"}")
 
                     val isForecast = widget.widgetType == WidgetType.FORECAST
                     val forecast = client.getForecast(lat, lon, forecastDays = if (isForecast) 7 else 1)
@@ -53,6 +64,12 @@ class WeatherRepository(private val client: OpenMeteoClient) {
                     var vigilanceResp: MeteoFranceVigilanceResponse? = null
                     if (!department.isNullOrBlank() && !meteoFranceApiKey.isNullOrBlank()) {
                         vigilanceResp = meteoFranceClient.getVigilance(department, meteoFranceApiKey)
+                        Log.i(TAG, "Vigilance result: widget=${widget.id}, department=$department, level=${vigilanceResp?.maxColorId}, phenomena=${vigilanceResp?.phenomenonsMaxColor?.size ?: 0}")
+                    } else {
+                        Log.w(TAG, "Vigilance skipped: widget=${widget.id}, departmentConfigured=${!department.isNullOrBlank()}, apiKeyConfigured=${!meteoFranceApiKey.isNullOrBlank()}")
+                    }
+                    if (forecast == null) {
+                        Log.w(TAG, "Weather forecast unavailable: widget=${widget.id}")
                     }
 
                     if (forecast != null) {
@@ -96,8 +113,10 @@ class WeatherRepository(private val client: OpenMeteoClient) {
                 if (anySuccess || lastStates.isNotEmpty()) {
                     emit(lastStates.toMap())
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (e: Exception) {
-                // Ignore and continue
+                Log.w(TAG, "Weather polling failed: ${e.javaClass.simpleName}")
             }
             delay(pollIntervalMs)
         }

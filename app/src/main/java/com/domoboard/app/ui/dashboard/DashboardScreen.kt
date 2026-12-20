@@ -23,11 +23,13 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -76,7 +78,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
     val isDomoticzLiveConnected by viewModel.isDomoticzLiveConnected.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
-    var showSettingsDialog by remember { mutableStateOf(false) }
+    var showSettingsDialog by rememberSaveable { mutableStateOf(false) }
     var cameraModalWidget by remember { mutableStateOf<WidgetConfig?>(null) }
     var thermostatModalWidget by remember { mutableStateOf<WidgetConfig?>(null) }
     var weatherModalWidget by remember { mutableStateOf<WidgetConfig?>(null) }
@@ -808,9 +810,7 @@ private fun EditOverlay(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(4.dp)
-                .size(HANDLE_SIZE)
-                .clip(CircleShape)
-                .background(AccentBlue)
+                .size(48.dp)
                 .pointerInput(widget.id) {
                     detectDragGestures(
                         onDragStart = {
@@ -836,7 +836,23 @@ private fun EditOverlay(
                         }
                     )
                 }
-        )
+        ) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(26.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(AccentBlue),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.OpenInFull,
+                    contentDescription = stringResource(R.string.resize_widget_hint),
+                    tint = TextPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
 
         // Edition du nom du widget
         Box(

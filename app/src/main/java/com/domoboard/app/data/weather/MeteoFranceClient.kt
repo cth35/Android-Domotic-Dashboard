@@ -52,6 +52,7 @@ class MeteoFranceClient {
                     header("apikey", cleanKey)
                 }
                 val carteStatus = carteResp.status.value
+                Log.i(TAG, "cartevigilance/encours HTTP $carteStatus, department=$targetDep")
                 val carteBody = carteResp.bodyAsText()
 
                 if (carteStatus in 200..299) {
@@ -63,6 +64,10 @@ class MeteoFranceClient {
                     val allDomains = prod?.extractProductDomains(json).orEmpty()
 
                     val matchedDomains = allDomains.filter { isDepartmentMatch(it.domainIdString, targetDep) }
+                    Log.i(TAG, "Vigilance map: department=$targetDep, domains=${allDomains.size}, matches=${matchedDomains.size}")
+                    if (matchedDomains.isEmpty()) {
+                        Log.w(TAG, "No vigilance map data matched department $targetDep")
+                    }
                     for (d in matchedDomains) {
                         d.maxColorId?.let { color ->
                             carteMaxColor = maxOf(carteMaxColor ?: 1, color)
@@ -98,6 +103,7 @@ class MeteoFranceClient {
                     header("apikey", cleanKey)
                 }
                 val textesStatus = textesResp.status.value
+                Log.i(TAG, "textesvigilance/encours HTTP $textesStatus, department=$targetDep")
                 val textesBody = textesResp.bodyAsText()
 
                 if (textesStatus in 200..299) {
@@ -140,6 +146,7 @@ class MeteoFranceClient {
             // 3. Combine results
             if (carteSuccess || textesSuccess) {
                 val finalMaxColor = maxOf(carteMaxColor ?: 1, textesMaxColor ?: 1)
+                Log.i(TAG, "Vigilance combined: department=$targetDep, mapLevel=$carteMaxColor, textsLevel=$textesMaxColor, finalLevel=$finalMaxColor")
                 MeteoFranceVigilanceResponse(
                     domainId = targetDep,
                     maxColorId = finalMaxColor,

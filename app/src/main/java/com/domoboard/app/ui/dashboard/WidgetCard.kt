@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -16,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.outlined.WbIncandescent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -28,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.SpanStyle
@@ -42,11 +45,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -199,6 +204,7 @@ fun WidgetCard(
                     text = config.label.takeIf { !it.isNullOrBlank() } ?: entry?.fallbackName ?: "",
                     color = TextPrimary,
                     fontSize = 16.sp,
+                    lineHeight = if (config.widgetType == WidgetType.WEATHER) 20.sp else TextUnit.Unspecified,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -206,7 +212,7 @@ fun WidgetCard(
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (entry != null) {
-                    RelativeTimeBadge(entry.lastUpdate)
+                    RelativeTimeBadge(entry.lastUpdate, compact = config.widgetType == WidgetType.WEATHER)
                 }
 
                 Spacer(Modifier.height(2.dp))
@@ -254,16 +260,17 @@ fun WidgetCard(
 
 @Composable
 private fun ClockContent(sunrise: String? = null, sunset: String? = null) {
-    var time by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf("") }
+    val locale = LocalConfiguration.current.locales[0]
+    var time by remember(locale) { mutableStateOf("") }
+    var date by remember(locale) { mutableStateOf("") }
 
-    LaunchedEffect(Unit) {
-        val timeFormat = SimpleDateFormat("HH:mm", Locale.FRANCE)
-        val dateFormat = SimpleDateFormat("EEEE d MMMM", Locale.FRANCE)
+    LaunchedEffect(locale) {
+        val timeFormat = SimpleDateFormat("HH:mm", locale)
+        val dateFormat = SimpleDateFormat("EEEE d MMMM", locale)
         while (true) {
             val now = Date()
             time = timeFormat.format(now)
-            date = dateFormat.format(now).replaceFirstChar { it.uppercase() }
+            date = dateFormat.format(now).replaceFirstChar { it.titlecase(locale) }
             delay(1000L)
         }
     }
@@ -378,7 +385,7 @@ private fun BinarySensorContent(state: WidgetLiveState.BinarySensor?) {
 }
 
 @Composable
-private fun RelativeTimeBadge(lastUpdate: Long) {
+private fun RelativeTimeBadge(lastUpdate: Long, compact: Boolean = false) {
     val context = LocalContext.current
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -391,11 +398,13 @@ private fun RelativeTimeBadge(lastUpdate: Long) {
         text = formatRelativeTime(lastUpdate, now, context),
         color = TextSecondary,
         fontSize = 12.sp,
+        lineHeight = if (compact) 16.sp else TextUnit.Unspecified,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth()
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WeatherContent(state: WidgetLiveState.Weather?) {
     val context = LocalContext.current
@@ -414,46 +423,73 @@ private fun WeatherContent(state: WidgetLiveState.Weather?) {
     }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        WeatherIcon(
-            code = code,
-            size = 32.dp
-        )
-        Text(
-            text = state?.let { "${it.temperature}°" } ?: "--",
-            color = TextPrimary,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            lineHeight = 32.sp
-        )
+        // Keep the main weather reading compact so vigilance remains visible in a 1x1 card.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            WeatherIcon(
+                code = code,
+                size = 32.dp
+            )
+            Text(
+                text = state?.let { "${it.temperature}°" } ?: "--",
+                color = TextPrimary,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 32.sp
+            )
+        }
         Text(
             text = state?.let {
                 "${stringResource(com.domoboard.app.data.weather.WeatherCodeMapper.resourceId(it.weatherCode))} · ${it.min}°/${it.max}°"
             } ?: stringResource(R.string.loading),
             color = TextSecondary,
-            fontSize = 9.sp,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         
         if (state != null && state.vigilanceLevel != null && state.vigilanceLevel > 1) {
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = vigilanceColor, fontWeight = FontWeight.Bold)) {
-                        if (vigilancePhenomenons.isNotEmpty()) {
-                            append("⚠️ $vigilanceColorName : ${vigilancePhenomenons.distinct().joinToString(" · ")}")
-                        } else {
-                            append("⚠️ ${context.getString(R.string.vigilance_label)} $vigilanceColorName")
-                        }
-                    }
-                },
-                color = vigilanceColor,
-                fontSize = 9.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.WarningAmber,
+                    contentDescription = null,
+                    tint = vigilanceColor,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = if (vigilancePhenomenons.isNotEmpty()) {
+                        "$vigilanceColorName : ${vigilancePhenomenons.distinct().joinToString(" · ")}"
+                    } else {
+                        "${context.getString(R.string.vigilance_label)} $vigilanceColorName"
+                    },
+                    color = vigilanceColor,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .clipToBounds()
+                        .basicMarquee(
+                            iterations = Int.MAX_VALUE,
+                            initialDelayMillis = 1_500,
+                            delayMillis = 2_000,
+                            velocity = 24.dp
+                        )
+                )
+            }
         }
     }
 }

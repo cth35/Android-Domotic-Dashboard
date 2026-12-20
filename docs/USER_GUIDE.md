@@ -85,6 +85,52 @@ configuration.
 Global settings include the widget corner radius, update-flash animation and
 RTSP player choice. Individual widgets can override some display options.
 
+### Temperature graph colors and thresholds
+
+Temperature sensors and thermostats can color their history graphs according
+to temperature. This requires available Domoticz temperature history with at
+least two points. For sensor widgets, enable the graph first with
+`"showSparkline": true` in the widget's existing `source` configuration.
+
+1. Enter edit mode and open the temperature widget's customization settings.
+2. Under **Sparkline gradient (temperature)**, enable **Color gradient
+   (blue → red)**.
+3. Set **Min. threshold (°C)** and **Max. threshold (°C)**, keeping the maximum
+   greater than the minimum.
+4. Save the widget settings.
+
+The threshold fields initially suggest **16 °C** and **28 °C** when no values
+have been configured. Despite the switch's blue-to-red label, the full palette
+starts at white and progresses through blue, green and orange to red:
+
+| Position in the configured range | Color | Example with 16–28 °C |
+| --- | --- | --- |
+| Minimum and below | White | 16 °C and below |
+| 25% | Blue | 19 °C |
+| 50% | Green | 22 °C |
+| 75% | Orange | 25 °C |
+| Maximum and above | Red | 28 °C and above |
+
+Colors blend gradually between these points. Each graph segment uses the
+average temperature of its two endpoints. The thresholds control color only;
+the graph's vertical scale still follows the recorded minimum and maximum.
+Disabling the gradient restores the graph's standard single color.
+
+For configuration through the browser editor, merge these fields into the
+widget's existing `source` object:
+
+```json
+{
+  "showSparkline": true,
+  "sparklineGradient": true,
+  "sparklineMinTemp": 16,
+  "sparklineMaxTemp": 28
+}
+```
+
+These settings apply per widget. If a threshold is omitted from the JSON, the
+renderer uses the corresponding minimum or maximum of the available history.
+
 ## Night mode
 
 In Settings, enable night mode and set its start/end times and target
