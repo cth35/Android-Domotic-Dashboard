@@ -13,7 +13,9 @@
     <application
         android:name=".DomoBoardApp"
         android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
         android:label="DomoBoard"
+        android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/Theme.DomoBoard"
         android:usesCleartextTraffic="true"
         android:extractNativeLibs="true"

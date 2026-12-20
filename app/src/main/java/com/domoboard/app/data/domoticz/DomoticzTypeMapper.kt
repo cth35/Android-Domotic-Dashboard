@@ -88,6 +88,43 @@ object DomoticzTypeMapper {
             else -> WidgetType.UNKNOWN
         }
     }
+
+    fun displayTypeLabel(device: DiscoveredDomoticzDevice): String {
+        val raw = device.raw
+        val domoticzType = listOfNotNull(raw.Type, raw.SubType)
+            .filter { it.isNotBlank() }
+            .joinToString(" / ")
+        val unit = raw.SensorUnit?.takeIf { it.isNotBlank() }
+
+        if (device.widgetType != WidgetType.SENSOR) {
+            return domoticzType
+        }
+
+        val type = raw.Type.orEmpty()
+        val subType = raw.SubType.orEmpty()
+        val measurement = when {
+            type.equals("General", ignoreCase = true) &&
+                subType.equals("Current", ignoreCase = true) -> "Courant"
+            type.equals("General", ignoreCase = true) &&
+                subType.equals("Voltage", ignoreCase = true) -> "Tension"
+            type.equals("General", ignoreCase = true) &&
+                subType.equals("kWh", ignoreCase = true) -> "Énergie électrique"
+            type.equals("Usage", ignoreCase = true) &&
+                subType.equals("Electric", ignoreCase = true) -> "Puissance électrique"
+            type.contains("Temp", ignoreCase = true) -> "Température"
+            type.contains("Humidity", ignoreCase = true) -> "Humidité"
+            type.contains("Rain", ignoreCase = true) -> "Pluie"
+            type.contains("Wind", ignoreCase = true) -> "Vent"
+            type.contains("UV", ignoreCase = true) -> "Indice UV"
+            type.contains("Barometer", ignoreCase = true) ||
+                type.contains("Pressure", ignoreCase = true) -> "Pression atmosphérique"
+            else -> null
+        }
+
+        return listOfNotNull(measurement, unit, domoticzType)
+            .joinToString(" · ")
+            .ifBlank { "Capteur" }
+    }
 }
 
 /** A discovered Domoticz device, with its deduced widget type. */

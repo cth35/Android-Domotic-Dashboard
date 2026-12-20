@@ -48,7 +48,7 @@ fun WeatherDetailsModal(
                 Text(
                     text = label,
                     color = TextPrimary,
-                    fontSize = 20.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
                 
@@ -58,20 +58,20 @@ fun WeatherDetailsModal(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     WeatherIcon(
                         code = state.weatherCode,
-                        size = 64.dp
+                        size = 80.dp
                     )
-                    Spacer(Modifier.width(20.dp))
+                    Spacer(Modifier.width(24.dp))
                     Column {
                         Text(
                             text = "${state.temperature}°",
                             color = TextPrimary,
-                            fontSize = 52.sp,
+                            fontSize = 60.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
                             text = state.condition,
                             color = TextPrimary,
-                            fontSize = 18.sp,
+                            fontSize = 21.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -80,14 +80,14 @@ fun WeatherDetailsModal(
                 Text(
                     text = "Min: ${state.min}° · Max: ${state.max}°",
                     color = TextSecondary,
-                    fontSize = 14.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(top = 12.dp)
                 )
 
-                Spacer(Modifier.height(32.dp))
+                Spacer(Modifier.height(28.dp))
                 HorizontalDivider(color = SurfaceVariantDark, thickness = 1.dp)
-                Spacer(Modifier.height(32.dp))
+                Spacer(Modifier.height(28.dp))
 
                 // Detail grid
                 Row(modifier = Modifier.fillMaxWidth()) {
@@ -105,7 +105,7 @@ fun WeatherDetailsModal(
                     )
                 }
                 
-                Spacer(Modifier.height(32.dp))
+                Spacer(Modifier.height(28.dp))
                 
                 Row(modifier = Modifier.fillMaxWidth()) {
                     WeatherDetailItem(
@@ -210,7 +210,7 @@ fun WeatherDetailsModal(
                     }
                 }
 
-                Spacer(Modifier.height(40.dp))
+                Spacer(Modifier.height(32.dp))
 
                 Box(
                     modifier = Modifier
@@ -220,7 +220,7 @@ fun WeatherDetailsModal(
                         .padding(horizontal = 40.dp, vertical = 14.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Fermer", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Fermer", color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -242,10 +242,10 @@ private fun WeatherDetailItem(
             imageVector = icon,
             contentDescription = null,
             tint = TextSecondary,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(30.dp)
         )
-        Spacer(Modifier.height(6.dp))
-        Text(text = label, color = TextSecondary, fontSize = 12.sp)
-        Text(text = value, color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Text(text = label, color = TextSecondary, fontSize = 14.sp)
+        Text(text = value, color = TextPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)
     }
 }

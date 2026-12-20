@@ -318,6 +318,10 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                 viewModel.addDiscoveredScene(scene)
                 showAddDialog = false
             },
+            onAddCamera = {
+                renameWidgetTarget = viewModel.addCameraWidget()
+                showAddDialog = false
+            },
             onDismiss = { showAddDialog = false }
         )
     }

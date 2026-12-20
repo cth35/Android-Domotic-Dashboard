@@ -24,6 +24,7 @@ import com.domoboard.app.model.GridConfig
 import com.domoboard.app.model.WidgetConfig
 import com.domoboard.app.model.WidgetSource
 import com.domoboard.app.model.WidgetType
+import java.util.UUID
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -781,6 +782,21 @@ class DashboardViewModel(
         if (!isSystem) {
             _availableDevices.value = _availableDevices.value.filterNot { it.idx == device.idx }
         }
+    }
+
+    fun addCameraWidget(): WidgetConfig {
+        val newWidget = WidgetConfig(
+            id = "camera_${UUID.randomUUID()}",
+            type = WidgetType.CAMERA.name.lowercase(),
+            x = 0,
+            y = 0,
+            w = 2,
+            h = 2,
+            label = "Caméra",
+            source = WidgetSource(provider = "camera")
+        )
+        addWidget(newWidget)
+        return newWidget
     }
 
     fun discoverDomoticzScenes() {
