@@ -103,11 +103,11 @@ object ScreenPowerController {
 
     /** Attempts to actually turn off the screen. Does nothing (silently) if admin rights are not granted. */
     fun performScreenOff(context: Context) {
-        val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager ?: return
-        if (!dpm.isAdminActive(deviceAdminComponent(context))) return
-
-        runCatching { dpm.lockNow() }
-            .onFailure { Log.w("ScreenPowerController", "lockNow() a echoue: ${it.message}") }
+        runCatching {
+            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager ?: return
+            if (!dpm.isAdminActive(deviceAdminComponent(context))) return
+            dpm.lockNow()
+        }.onFailure { Log.w("ScreenPowerController", "performScreenOff a echoue: ${it.message}") }
     }
 
     /**
@@ -116,20 +116,22 @@ object ScreenPowerController {
      * (see MainActivity.onCreate for setShowWhenLocked/setTurnScreenOn).
      */
     fun performScreenOn(context: Context) {
-        val intent = Intent(context, MainActivity::class.java).apply {
-            addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP
-            )
+        runCatching {
+            val intent = Intent(context, MainActivity::class.java).apply {
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP
+                )
+            }
+            context.startActivity(intent)
         }
-        context.startActivity(intent)
     }
 
-    fun isDeviceAdminActive(context: Context): Boolean {
+    fun isDeviceAdminActive(context: Context): Boolean = runCatching {
         val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager ?: return false
-        return dpm.isAdminActive(deviceAdminComponent(context))
-    }
+        dpm.isAdminActive(deviceAdminComponent(context))
+    }.getOrDefault(false)
 
     fun deviceAdminComponent(context: Context): ComponentName =
         ComponentName(context, DomoBoardDeviceAdminReceiver::class.java)

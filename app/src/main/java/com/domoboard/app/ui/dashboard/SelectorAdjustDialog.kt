@@ -12,10 +12,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.domoboard.app.R
 import com.domoboard.app.ui.theme.AccentGreen
 import com.domoboard.app.ui.theme.SurfaceDark
 import com.domoboard.app.ui.theme.SurfaceVariantDark
@@ -85,7 +87,7 @@ fun SelectorAdjustDialog(
                         .clickable(onClick = onDismiss)
                         .padding(horizontal = 32.dp, vertical = 12.dp)
                 ) {
-                    Text("Annuler", color = TextPrimary, fontSize = 14.sp)
+                    Text(stringResource(R.string.cancel), color = TextPrimary, fontSize = 14.sp)
                 }
             }
         }

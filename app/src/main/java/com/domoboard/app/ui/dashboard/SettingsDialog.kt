@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +52,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.domoboard.app.model.AppSettings
 import com.domoboard.app.model.DashboardPage
+import com.domoboard.app.R
 import com.domoboard.app.power.ScreenPowerController
 import com.domoboard.app.server.NetworkUtils
 import com.domoboard.app.ui.theme.AccentBlue
@@ -72,6 +74,7 @@ fun SettingsDialog(
 ) {
     val context = LocalContext.current
 
+    var language by remember { mutableStateOf(initial.language.takeIf { it == "fr" } ?: "en") }
     var host by remember { mutableStateOf(initial.domoticzHost) }
     var port by remember { mutableStateOf(initial.domoticzPort.toString()) }
     var username by remember { mutableStateOf(initial.domoticzUsername.orEmpty()) }
@@ -82,7 +85,12 @@ fun SettingsDialog(
     var nightModeEnabled by remember { mutableStateOf(initial.nightModeEnabled) }
     var nightStartHour by remember { mutableStateOf(initial.nightStartHour) }
     var nightEndHour by remember { mutableStateOf(initial.nightEndHour) }
-    var nightBrightnessPercent by remember { mutableStateOf((initial.nightBrightness * 100).roundToInt().coerceIn(1, 100)) }
+    var nightBrightnessPercent by remember {
+        mutableStateOf(
+            if (initial.nightBrightness.isNaN()) 3
+            else (initial.nightBrightness * 100).coerceIn(1f, 100f).roundToInt()
+        )
+    }
     var nightScreenOffEnabled by remember { mutableStateOf(initial.nightScreenOffEnabled) }
     var useRtspClientNative by remember { mutableStateOf(initial.useRtspClientNative) }
     var widgetUpdateFlashEnabled by remember { mutableStateOf(initial.widgetUpdateFlashEnabled) }
@@ -101,14 +109,16 @@ fun SettingsDialog(
             putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ScreenPowerController.deviceAdminComponent(context))
             putExtra(
                 DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                "Necessaire pour eteindre reellement l'ecran la nuit (pas juste l'assombrir)."
+                context.getString(R.string.device_admin_explanation)
             )
         }
         runCatching { adminLauncher.launch(intent) }
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val view = LocalView.current
+        val dialogWindow = (view as? DialogWindowProvider)?.window
+            ?: (view.parent as? DialogWindowProvider)?.window
         SideEffect {
             dialogWindow?.let { window ->
                 WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -135,17 +145,54 @@ fun SettingsDialog(
                         .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    Text(text = "Reglages Domoticz", color = TextPrimary, fontSize = 16.sp)
+                    Text(
+                        text = stringResource(R.string.app_language),
+                        color = TextPrimary,
+                        fontSize = 16.sp
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(SurfaceVariantDark)
+                            .padding(3.dp)
+                    ) {
+                        listOf(
+                            "en" to stringResource(R.string.language_english),
+                            "fr" to stringResource(R.string.language_french)
+                        ).forEach { (code, label) ->
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (language == code) AccentBlue else SurfaceVariantDark)
+                                    .clickable { language = code }
+                                    .padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = label,
+                                    color = TextPrimary,
+                                    fontSize = 13.sp,
+                                    fontWeight = if (language == code) FontWeight.SemiBold else FontWeight.Normal
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(24.dp))
+
+                    Text(text = stringResource(R.string.domoticz_settings), color = TextPrimary, fontSize = 16.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Necessaire pour les widgets lumiere, volet, thermostat, serrure et capteur.",
+                        text = stringResource(R.string.domoticz_settings_description),
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
 
                     Spacer(Modifier.height(16.dp))
                     SettingsField(
-                        label = "Adresse IP ou nom d'hote",
+                        label = stringResource(R.string.host_address),
                         value = host,
                         onValueChange = { host = it },
                         placeholder = "192.168.1.10"
@@ -153,7 +200,7 @@ fun SettingsDialog(
 
                     Spacer(Modifier.height(10.dp))
                     SettingsField(
-                        label = "Port",
+                        label = stringResource(R.string.port),
                         value = port,
                         onValueChange = { port = it.filter(Char::isDigit) },
                         placeholder = "8080",
@@ -162,14 +209,14 @@ fun SettingsDialog(
 
                     Spacer(Modifier.height(10.dp))
                     SettingsField(
-                        label = "Utilisateur (optionnel)",
+                        label = stringResource(R.string.username_optional),
                         value = username,
                         onValueChange = { username = it }
                     )
 
                     Spacer(Modifier.height(10.dp))
                     SettingsField(
-                        label = "Mot de passe (optionnel)",
+                        label = stringResource(R.string.password_optional),
                         value = password,
                         onValueChange = { password = it },
                         isPassword = true
@@ -179,10 +226,10 @@ fun SettingsDialog(
                     ToggleRow(label = "HTTPS", checked = useHttps, onCheckedChange = { useHttps = it })
 
                     Spacer(Modifier.height(24.dp))
-                    Text(text = "Editeur de configuration", color = TextPrimary, fontSize = 16.sp)
+                    Text(text = stringResource(R.string.configuration_editor), color = TextPrimary, fontSize = 16.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Utilisez cette URL sur votre ordinateur pour modifier le JSON en temps reel.",
+                        text = stringResource(R.string.configuration_editor_description),
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
@@ -200,7 +247,7 @@ fun SettingsDialog(
                             .background(SurfaceVariantDark)
                             .clickable {
                                 clipboardManager.setText(AnnotatedString(fullUrl))
-                                Toast.makeText(context, "URL copiee", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, R.string.url_copied, Toast.LENGTH_SHORT).show()
                             }
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -217,48 +264,44 @@ fun SettingsDialog(
                     }
 
                     Spacer(Modifier.height(24.dp))
-                    Text(text = "Mode nuit", color = TextPrimary, fontSize = 16.sp)
+                    Text(text = stringResource(R.string.night_mode), color = TextPrimary, fontSize = 16.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Assombrit l'ecran automatiquement selon l'horaire. Fonctionne toujours, aucun droit particulier requis.",
+                        text = stringResource(R.string.night_mode_description),
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
 
                     Spacer(Modifier.height(12.dp))
-                    ToggleRow(label = "Activer le mode nuit", checked = nightModeEnabled, onCheckedChange = { nightModeEnabled = it })
+                    ToggleRow(label = stringResource(R.string.enable_night_mode), checked = nightModeEnabled, onCheckedChange = { nightModeEnabled = it })
 
                     if (nightModeEnabled) {
                         Spacer(Modifier.height(10.dp))
-                        HourStepper(label = "Debut", hour = nightStartHour, onChange = { nightStartHour = it })
+                        HourStepper(label = stringResource(R.string.start), hour = nightStartHour, onChange = { nightStartHour = it })
                         Spacer(Modifier.height(8.dp))
-                        HourStepper(label = "Fin", hour = nightEndHour, onChange = { nightEndHour = it })
+                        HourStepper(label = stringResource(R.string.end), hour = nightEndHour, onChange = { nightEndHour = it })
                         Spacer(Modifier.height(8.dp))
                         PercentStepper(
-                            label = "Luminosite nocturne",
+                            label = stringResource(R.string.night_brightness),
                             percent = nightBrightnessPercent,
                             onChange = { nightBrightnessPercent = it }
                         )
 
                         Spacer(Modifier.height(16.dp))
                         Text(
-                            text = "Extinction reelle (avance)",
+                            text = stringResource(R.string.real_screen_off_advanced),
                             color = TextPrimary,
                             fontSize = 13.sp
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Eteint vraiment l'ecran plutot que de l'assombrir. Necessite les droits " +
-                                "administrateur de l'appareil (popup systeme, revocable a tout moment). " +
-                                "Best-effort : peut ne pas fonctionner selon le fabricant, et le rallumage " +
-                                "peut retomber sur l'ecran de verrouillage si un code est configure sur " +
-                                "l'appareil.",
+                            text = stringResource(R.string.real_screen_off_description),
                             color = TextSecondary,
                             fontSize = 10.sp
                         )
                         Spacer(Modifier.height(8.dp))
                         ToggleRow(
-                            label = if (isAdminActive) "Extinction reelle activee" else "Activer (demande les droits)",
+                            label = stringResource(if (isAdminActive) R.string.real_screen_off_enabled else R.string.enable_request_permissions),
                             checked = nightScreenOffEnabled,
                             onCheckedChange = { checked ->
                                 if (checked && !isAdminActive) {
@@ -271,57 +314,57 @@ fun SettingsDialog(
                     }
 
                     Spacer(Modifier.height(24.dp))
-                    Text(text = "Camera", color = TextPrimary, fontSize = 16.sp)
+                    Text(text = stringResource(R.string.camera_options), color = TextPrimary, fontSize = 16.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Options pour le flux RTSP plein ecran.",
+                        text = stringResource(R.string.rtsp_fullscreen_options),
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
                     Spacer(Modifier.height(12.dp))
                     ToggleRow(
-                        label = "Lecteur basse latence (Experimental)",
+                        label = stringResource(R.string.low_latency_player_experimental),
                         checked = useRtspClientNative,
                         onCheckedChange = { useRtspClientNative = it }
                     )
                     Text(
-                        text = "Utilise un client RTSP natif plutot que libVLC. Plus reactif, mais peut etre moins stable sur certains flux.",
+                        text = stringResource(R.string.native_rtsp_description),
                         color = TextSecondary,
                         fontSize = 10.sp,
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
 
                     Spacer(Modifier.height(24.dp))
-                    Text(text = "Animation des widgets", color = TextPrimary, fontSize = 16.sp)
+                    Text(text = stringResource(R.string.widget_animations), color = TextPrimary, fontSize = 16.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Effet de bordure néon lors de l'actualisation des valeurs des widgets.",
+                        text = stringResource(R.string.neon_flash_description),
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
                     Spacer(Modifier.height(12.dp))
                     ToggleRow(
-                        label = "Activer l'effet flash néon global",
+                        label = stringResource(R.string.enable_global_flash),
                         checked = widgetUpdateFlashEnabled,
                         onCheckedChange = { widgetUpdateFlashEnabled = it }
                     )
 
                     Spacer(Modifier.height(24.dp))
-                    Text(text = "Apparence des widgets", color = TextPrimary, fontSize = 16.sp)
+                    Text(text = stringResource(R.string.widget_appearance), color = TextPrimary, fontSize = 16.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Rayon de courbure des angles des widgets (en dp).",
+                        text = stringResource(R.string.corner_radius_description),
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
                     Spacer(Modifier.height(12.dp))
-                    RadiusStepper(label = "Arrondi des angles", radius = cornerRadiusDp, onChange = { cornerRadiusDp = it })
+                    RadiusStepper(label = stringResource(R.string.corner_radius), radius = cornerRadiusDp, onChange = { cornerRadiusDp = it })
 
                     Spacer(Modifier.height(24.dp))
-                    Text(text = "Gestion des pages", color = TextPrimary, fontSize = 16.sp)
+                    Text(text = stringResource(R.string.page_management), color = TextPrimary, fontSize = 16.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Appuyez sur une page pour modifier son nom ou sa grille.",
+                        text = stringResource(R.string.page_management_description),
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
@@ -359,7 +402,7 @@ fun SettingsDialog(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Add, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Ajouter une page", color = AccentBlue, fontSize = 13.sp)
+                            Text(stringResource(R.string.add_page), color = AccentBlue, fontSize = 13.sp)
                         }
                     }
 
@@ -381,7 +424,7 @@ fun SettingsDialog(
                             .clickable(onClick = onDismiss)
                             .padding(horizontal = 20.dp, vertical = 10.dp)
                     ) {
-                        Text("Annuler", color = TextSecondary, fontSize = 13.sp)
+                        Text(stringResource(R.string.cancel), color = TextSecondary, fontSize = 13.sp)
                     }
 
                     Spacer(Modifier.width(8.dp))
@@ -393,15 +436,17 @@ fun SettingsDialog(
                             .clickable {
                                 val portInt = port.toIntOrNull()
                                 when {
-                                    host.isBlank() -> error = "Adresse requise"
-                                    portInt == null -> error = "Port invalide"
+                                    host.isBlank() -> error = context.getString(R.string.required_address)
+                                    portInt == null -> error = context.getString(R.string.invalid_port)
                                     else -> {
                                         val newSettings = AppSettings(
+                                            language = language,
                                             domoticzHost = host.trim(),
                                             domoticzPort = portInt,
                                             domoticzUseHttps = useHttps,
                                             domoticzUsername = username.trim().ifBlank { null },
                                             domoticzPassword = password.ifBlank { null },
+                                            meteoFranceApiKey = initial.meteoFranceApiKey,
                                             httpAuthToken = initial.httpAuthToken,
                                             nightModeEnabled = nightModeEnabled,
                                             nightStartHour = nightStartHour,
@@ -419,7 +464,7 @@ fun SettingsDialog(
                             }
                             .padding(horizontal = 20.dp, vertical = 10.dp)
                     ) {
-                        Text("Enregistrer", color = TextPrimary, fontSize = 13.sp)
+                        Text(stringResource(R.string.save), color = TextPrimary, fontSize = 13.sp)
                     }
                 }
             }
@@ -457,11 +502,11 @@ private fun HourStepper(label: String, hour: Int, onChange: (Int) -> Unit) {
         Text(text = label, color = TextSecondary, fontSize = 11.sp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onChange(((hour - 1) + 24) % 24) }) {
-                Icon(Icons.Filled.Remove, contentDescription = "Diminuer", tint = TextPrimary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease_accessibility), tint = TextPrimary, modifier = Modifier.size(16.dp))
             }
             Text(text = "%02dh".format(hour), color = TextPrimary, fontSize = 14.sp)
             IconButton(onClick = { onChange((hour + 1) % 24) }) {
-                Icon(Icons.Filled.Add, contentDescription = "Augmenter", tint = TextPrimary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase_accessibility), tint = TextPrimary, modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -477,11 +522,11 @@ private fun PercentStepper(label: String, percent: Int, onChange: (Int) -> Unit)
         Text(text = label, color = TextSecondary, fontSize = 11.sp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onChange((percent - 5).coerceAtLeast(1)) }) {
-                Icon(Icons.Filled.Remove, contentDescription = "Diminuer", tint = TextPrimary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease_accessibility), tint = TextPrimary, modifier = Modifier.size(16.dp))
             }
             Text(text = "$percent%", color = TextPrimary, fontSize = 14.sp)
             IconButton(onClick = { onChange((percent + 5).coerceAtMost(100)) }) {
-                Icon(Icons.Filled.Add, contentDescription = "Augmenter", tint = TextPrimary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase_accessibility), tint = TextPrimary, modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -497,11 +542,11 @@ private fun RadiusStepper(label: String, radius: Int, onChange: (Int) -> Unit) {
         Text(text = label, color = TextSecondary, fontSize = 11.sp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onChange((radius - 2).coerceAtLeast(0)) }) {
-                Icon(Icons.Filled.Remove, contentDescription = "Diminuer", tint = TextPrimary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease_accessibility), tint = TextPrimary, modifier = Modifier.size(16.dp))
             }
             Text(text = "$radius dp", color = TextPrimary, fontSize = 14.sp)
             IconButton(onClick = { onChange((radius + 2).coerceAtMost(32)) }) {
-                Icon(Icons.Filled.Add, contentDescription = "Augmenter", tint = TextPrimary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase_accessibility), tint = TextPrimary, modifier = Modifier.size(16.dp))
             }
         }
     }

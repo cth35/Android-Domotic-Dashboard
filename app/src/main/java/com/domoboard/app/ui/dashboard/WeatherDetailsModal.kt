@@ -16,11 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.domoboard.app.R
 import com.domoboard.app.data.WidgetLiveState
 import com.domoboard.app.ui.theme.*
 
@@ -30,6 +33,8 @@ fun WeatherDetailsModal(
     state: WidgetLiveState.Weather,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
+    val vigilanceColorName = localizedVigilanceColor(context, state.vigilanceLevel)
     Dialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
@@ -69,7 +74,7 @@ fun WeatherDetailsModal(
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
-                            text = state.condition,
+                            text = stringResource(com.domoboard.app.data.weather.WeatherCodeMapper.resourceId(state.weatherCode)),
                             color = TextPrimary,
                             fontSize = 21.sp,
                             fontWeight = FontWeight.SemiBold
@@ -78,7 +83,7 @@ fun WeatherDetailsModal(
                 }
                 
                 Text(
-                    text = "Min: ${state.min}° · Max: ${state.max}°",
+                    text = stringResource(R.string.minimum_maximum, state.min, state.max),
                     color = TextSecondary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
@@ -93,13 +98,13 @@ fun WeatherDetailsModal(
                 Row(modifier = Modifier.fillMaxWidth()) {
                     WeatherDetailItem(
                         icon = Icons.Filled.WaterDrop,
-                        label = "Humidité",
+                        label = stringResource(R.string.humidity),
                         value = "${state.humidity ?: "--"}%",
                         modifier = Modifier.weight(1f)
                     )
                     WeatherDetailItem(
                         icon = Icons.Filled.Air,
-                        label = "Vent",
+                        label = stringResource(R.string.wind),
                         value = "${state.windSpeed ?: "--"} km/h",
                         modifier = Modifier.weight(1f)
                     )
@@ -110,13 +115,13 @@ fun WeatherDetailsModal(
                 Row(modifier = Modifier.fillMaxWidth()) {
                     WeatherDetailItem(
                         icon = Icons.Filled.WbSunny,
-                        label = "Lever",
+                        label = stringResource(R.string.sunrise),
                         value = state.sunrise ?: "--:--",
                         modifier = Modifier.weight(1f)
                     )
                     WeatherDetailItem(
                         icon = Icons.Filled.WbTwilight,
-                        label = "Coucher",
+                        label = stringResource(R.string.sunset),
                         value = state.sunset ?: "--:--",
                         modifier = Modifier.weight(1f)
                     )
@@ -145,7 +150,7 @@ fun WeatherDetailsModal(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Vigilance Météo-France : ${state.vigilanceColorName}",
+                            text = stringResource(R.string.vigilance_meteo_france, vigilanceColorName),
                             color = TextPrimary,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
@@ -154,8 +159,8 @@ fun WeatherDetailsModal(
                     if (state.vigilancePhenomenons.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = state.vigilancePhenomenons.joinToString(" · ") { 
-                                "${it.first} (${com.domoboard.app.data.weather.VigilanceMapper.colorName(it.second)})" 
+                            text = state.vigilancePhenomenons.joinToString(" · ") {
+                                "${localizedVigilancePhenomenon(context, it.first)} (${localizedVigilanceColor(context, it.second)})"
                             },
                             color = TextSecondary,
                             fontSize = 13.sp,
@@ -188,7 +193,7 @@ fun WeatherDetailsModal(
                                 }
                                 if (startFormatted != null && endFormatted != null) {
                                     Text(
-                                        text = "Valide du $startFormatted au $endFormatted",
+                                        text = stringResource(R.string.valid_from_to, startFormatted, endFormatted),
                                         color = TextSecondary,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Medium,
@@ -220,7 +225,7 @@ fun WeatherDetailsModal(
                         .padding(horizontal = 40.dp, vertical = 14.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Fermer", color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.close), color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

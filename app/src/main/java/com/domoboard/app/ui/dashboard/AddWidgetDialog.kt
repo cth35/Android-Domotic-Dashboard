@@ -17,11 +17,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import com.domoboard.app.data.domoticz.DiscoveredDomoticzDevice
 import com.domoboard.app.data.domoticz.DiscoveredDomoticzScene
-import com.domoboard.app.data.domoticz.DomoticzTypeMapper
 import com.domoboard.app.model.WidgetType
+import com.domoboard.app.R
 import com.domoboard.app.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,7 +41,8 @@ fun AddWidgetDialog(
         if (searchQuery.isBlank()) devices
         else devices.filter {
             it.name.contains(searchQuery, ignoreCase = true) ||
-                DomoticzTypeMapper.displayTypeLabel(it).contains(searchQuery, ignoreCase = true)
+                listOfNotNull(it.raw.Type, it.raw.SubType, it.raw.SensorUnit)
+                    .any { detail -> detail.contains(searchQuery, ignoreCase = true) }
         }
     }
 
@@ -59,7 +61,7 @@ fun AddWidgetDialog(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Ajouter un widget",
+                    text = stringResource(R.string.add_widget),
                     color = TextPrimary,
                     fontSize = 16.sp,
                     modifier = Modifier.padding(bottom = 12.dp)
@@ -68,7 +70,7 @@ fun AddWidgetDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Rechercher un appareil...", color = TextMuted, fontSize = 13.sp) },
+                    placeholder = { Text(stringResource(R.string.search_device), color = TextMuted, fontSize = 13.sp) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 12.dp),
@@ -87,7 +89,7 @@ fun AddWidgetDialog(
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Effacer", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear), tint = TextSecondary, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -95,8 +97,9 @@ fun AddWidgetDialog(
 
                 LazyColumn(modifier = Modifier.weight(1f)) {
                     item {
+                        val clockName = stringResource(R.string.clock)
                         Text(
-                            text = "Systeme",
+                            text = stringResource(R.string.system),
                             color = TextSecondary,
                             fontSize = 10.sp,
                             modifier = Modifier.padding(vertical = 6.dp)
@@ -108,7 +111,7 @@ fun AddWidgetDialog(
                                 .clickable {
                                     onSelect(DiscoveredDomoticzDevice(
                                         idx = "system_clock",
-                                        name = "Horloge",
+                                        name = clockName,
                                         widgetType = WidgetType.CLOCK,
                                         raw = com.domoboard.app.data.domoticz.DomoticzDeviceDto(idx = "0")
                                     ))
@@ -119,16 +122,16 @@ fun AddWidgetDialog(
                         ) {
                             Icon(Icons.Default.Schedule, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(18.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = "Horloge & Date", color = TextPrimary, fontSize = 13.sp)
-                                Text(text = "Affiche l'heure et la date actuelle", color = TextSecondary, fontSize = 10.sp)
+                                Text(text = stringResource(R.string.clock_date), color = TextPrimary, fontSize = 13.sp)
+                                Text(text = stringResource(R.string.clock_description), color = TextSecondary, fontSize = 10.sp)
                             }
-                            Icon(Icons.Filled.Add, contentDescription = "Ajouter", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = TextSecondary, modifier = Modifier.size(16.dp))
                         }
                     }
 
                     item {
                         Text(
-                            text = "Caméra personnalisée",
+                            text = stringResource(R.string.custom_camera),
                             color = TextSecondary,
                             fontSize = 10.sp,
                             modifier = Modifier.padding(vertical = 6.dp)
@@ -144,10 +147,10 @@ fun AddWidgetDialog(
                         ) {
                             Icon(Icons.Filled.Videocam, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(18.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = "Caméra IP", color = TextPrimary, fontSize = 13.sp)
-                                Text(text = "Configurer une URL snapshot ou RTSP", color = TextSecondary, fontSize = 10.sp)
+                                Text(text = stringResource(R.string.ip_camera), color = TextPrimary, fontSize = 13.sp)
+                                Text(text = stringResource(R.string.camera_configure_description), color = TextSecondary, fontSize = 10.sp)
                             }
-                            Icon(Icons.Filled.Add, contentDescription = "Ajouter", tint = TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = TextSecondary, modifier = Modifier.size(16.dp))
                         }
                     }
 
@@ -158,8 +161,8 @@ fun AddWidgetDialog(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (searchQuery.isBlank()) "Aucun appareil Domoticz disponible."
-                                    else "Aucun resultat pour \"$searchQuery\"",
+                                    text = if (searchQuery.isBlank()) stringResource(R.string.no_domoticz_devices)
+                                    else stringResource(R.string.no_search_results, searchQuery),
                                     color = TextSecondary,
                                     fontSize = 12.sp
                                 )
@@ -170,7 +173,7 @@ fun AddWidgetDialog(
                     if (filteredScenes.isNotEmpty()) {
                         item {
                             Text(
-                                text = "Scenes & groupes (${filteredScenes.size})",
+                                text = stringResource(R.string.scenes_groups, filteredScenes.size),
                                 color = TextSecondary,
                                 fontSize = 10.sp,
                                 modifier = Modifier.padding(vertical = 6.dp)
@@ -184,7 +187,7 @@ fun AddWidgetDialog(
                     if (filteredDevices.isNotEmpty()) {
                         item {
                             Text(
-                                text = "Appareils (${filteredDevices.size})",
+                                text = stringResource(R.string.devices_count, filteredDevices.size),
                                 color = TextSecondary,
                                 fontSize = 10.sp,
                                 modifier = Modifier.padding(vertical = 6.dp)
@@ -220,7 +223,7 @@ private fun DeviceRow(device: DiscoveredDomoticzDevice, onClick: () -> Unit) {
                 fontSize = 10.sp
             )
         }
-        Icon(Icons.Filled.Add, contentDescription = "Ajouter", tint = TextSecondary, modifier = Modifier.size(16.dp))
+        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = TextSecondary, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -239,12 +242,12 @@ private fun SceneRow(scene: DiscoveredDomoticzScene, onClick: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = scene.name, color = TextPrimary, fontSize = 13.sp)
             Text(
-                text = if (scene.isGroup) "Groupe (on/off)" else "Scene (declencheur)",
+                text = if (scene.isGroup) stringResource(R.string.group_on_off) else stringResource(R.string.scene_trigger),
                 color = TextSecondary,
                 fontSize = 10.sp
             )
         }
-        Icon(Icons.Filled.Add, contentDescription = "Ajouter", tint = TextSecondary, modifier = Modifier.size(16.dp))
+        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = TextSecondary, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -346,26 +349,49 @@ private fun sensorMeasurement(device: DiscoveredDomoticzDevice): SensorMeasureme
     }
 }
 
-private fun labelFor(type: WidgetType): String = when (type) {
-    WidgetType.LIGHT -> "Lumiere / prise"
-    WidgetType.DIMMER -> "Lumiere variable"
-    WidgetType.COLOR_LIGHT -> "Lumiere couleur (Hue...)"
-    WidgetType.THERMOSTAT -> "Thermostat"
-    WidgetType.SHUTTER -> "Volet"
-    WidgetType.LOCK -> "Serrure / contact"
-    WidgetType.CAMERA -> "Camera"
-    WidgetType.WEATHER -> "Meteo"
-    WidgetType.FORECAST -> "Prevision 7 jours"
-    WidgetType.SENSOR -> "Capteur (temp, humidite, etc.)"
-    WidgetType.SCENE -> "Scene / groupe"
-    WidgetType.CLOCK -> "Horloge"
-    else -> "Type non reconnu"
-}
+@Composable
+private fun labelFor(type: WidgetType): String = stringResource(when (type) {
+    WidgetType.LIGHT -> R.string.light_outlet
+    WidgetType.DIMMER -> R.string.dimmable_light
+    WidgetType.COLOR_LIGHT -> R.string.color_light
+    WidgetType.THERMOSTAT -> R.string.thermostat
+    WidgetType.SHUTTER -> R.string.shutter
+    WidgetType.LOCK -> R.string.lock_contact
+    WidgetType.CAMERA -> R.string.camera
+    WidgetType.WEATHER -> R.string.weather
+    WidgetType.FORECAST -> R.string.seven_day_forecast
+    WidgetType.SENSOR -> R.string.sensor_generic
+    WidgetType.SCENE -> R.string.scene_group
+    WidgetType.CLOCK -> R.string.clock
+    else -> R.string.unknown_type
+})
 
+@Composable
+private fun sensorMeasurementLabel(device: DiscoveredDomoticzDevice): String = stringResource(when (sensorMeasurement(device)) {
+    SensorMeasurement.CURRENT -> R.string.current
+    SensorMeasurement.VOLTAGE -> R.string.voltage
+    SensorMeasurement.ENERGY -> R.string.electric_energy
+    SensorMeasurement.POWER -> R.string.electric_power
+    SensorMeasurement.TEMPERATURE -> R.string.temperature
+    SensorMeasurement.HUMIDITY -> R.string.humidity
+    SensorMeasurement.RAIN -> R.string.rain
+    SensorMeasurement.WIND -> R.string.wind_measurement
+    SensorMeasurement.UV -> R.string.uv_index
+    SensorMeasurement.PRESSURE -> R.string.atmospheric_pressure
+    SensorMeasurement.OTHER -> R.string.sensor_generic
+})
+
+@Composable
 private fun deviceDescription(device: DiscoveredDomoticzDevice): String {
-    val typeDetails = DomoticzTypeMapper.displayTypeLabel(device)
+    val typeDetails = listOfNotNull(device.raw.Type, device.raw.SubType)
+        .filter { it.isNotBlank() }
+        .joinToString(" / ")
     if (device.widgetType == WidgetType.SENSOR) {
-        return typeDetails.ifBlank { labelFor(device.widgetType) }
+        return listOfNotNull(
+            sensorMeasurementLabel(device),
+            device.raw.SensorUnit?.takeIf { it.isNotBlank() },
+            typeDetails.takeIf { it.isNotBlank() }
+        ).distinct().joinToString(" · ")
     }
     return listOf(labelFor(device.widgetType), typeDetails)
         .filter { it.isNotBlank() }

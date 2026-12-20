@@ -37,11 +37,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.domoboard.app.data.WidgetLiveState
+import com.domoboard.app.R
 import com.domoboard.app.engine.GridEngine
 import com.domoboard.app.model.DashboardPage
 import com.domoboard.app.model.GridConfig
@@ -260,7 +262,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                 ) {
                     Icon(
                         imageVector = if (isEditMode) Icons.Filled.Check else Icons.Filled.Edit,
-                        contentDescription = if (isEditMode) "Terminer l'edition" else "Mode edition"
+                        contentDescription = stringResource(if (isEditMode) R.string.finish_editing else R.string.edit_mode)
                     )
                 }
 
@@ -272,7 +274,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                         shape = CircleShape,
                         modifier = Modifier.size(44.dp)
                     ) {
-                        Icon(Icons.Filled.Settings, contentDescription = "Reglages")
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings))
                     }
                 } else {
                     FloatingActionButton(
@@ -282,7 +284,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                         shape = CircleShape,
                         modifier = Modifier.size(44.dp)
                     ) {
-                        Icon(Icons.Filled.Close, contentDescription = "Annuler")
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cancel))
                     }
                 }
             }
@@ -301,7 +303,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                     .align(Alignment.BottomEnd)
                     .padding(20.dp)
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Ajouter un widget")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_widget))
             }
         }
     }
@@ -344,7 +346,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
         val rtspUrl = widget.source?.rtspUrl
         if (rtspUrl != null) {
             CameraStreamModal(
-                label = widget.label ?: "Camera",
+                label = widget.label ?: stringResource(R.string.camera),
                 rtspUrl = rtspUrl,
                 posterUrl = widget.source.url,
                 useRtspClientNative = widget.source.useRtspClientNative ?: config.settings.useRtspClientNative,
@@ -356,7 +358,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
     thermostatModalWidget?.let { widget ->
         val currentSetpoint = (widgetStates[widget.id]?.state as? WidgetLiveState.Thermostat)?.temperature ?: 19f
         ThermostatAdjustDialog(
-            label = widget.label ?: "Thermostat",
+            label = widget.label ?: stringResource(R.string.thermostat),
             currentSetpoint = currentSetpoint,
             onConfirm = { value ->
                 viewModel.setThermostatSetpoint(widget.id, value)
@@ -370,13 +372,13 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
         val state = widgetStates[widget.id]?.state
         if (state is WidgetLiveState.Weather) {
             WeatherDetailsModal(
-                label = widget.label ?: "Météo",
+                label = widget.label ?: stringResource(R.string.weather),
                 state = state,
                 onDismiss = { weatherModalWidget = null }
             )
         } else if (state is WidgetLiveState.Forecast) {
             ForecastDetailsModal(
-                label = widget.label ?: "Prévision 7 jours",
+                label = widget.label ?: stringResource(R.string.seven_day_forecast),
                 state = state,
                 onDismiss = { weatherModalWidget = null }
             )
@@ -386,7 +388,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
     lightModalWidget?.let { widget ->
         val light = widgetStates[widget.id]?.state as? WidgetLiveState.Light
         LightAdjustDialog(
-            label = widget.label ?: "Lumiere",
+            label = widget.label ?: stringResource(R.string.light),
             // We rely on the live state to know what to display
             isColorLight = light?.isColor == true,
             isWhiteTunable = light?.isWhiteTunable == true,
@@ -402,7 +404,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
         val state = widgetStates[widget.id]?.state as? WidgetLiveState.Selector
         if (state != null) {
             SelectorAdjustDialog(
-                label = widget.label ?: "Selecteur",
+                label = widget.label ?: stringResource(R.string.selector),
                 currentLevel = state.currentLevel,
                 levels = state.levels,
                 onLevelChange = { level: Int ->
@@ -515,7 +517,7 @@ private fun ConnectionStatusBadge(isConnected: Boolean, modifier: Modifier = Mod
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "Domoticz hors ligne",
+                text = stringResource(R.string.domoticz_offline),
                 color = TextPrimary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
@@ -640,7 +642,7 @@ private fun DashboardGrid(
         ) {
             if (widgets.isEmpty()) {
                 Text(
-                    text = "Aucun widget sur cette page",
+                    text = stringResource(R.string.empty_page),
                     color = TextSecondary,
                     modifier = Modifier.padding(16.dp)
                 )
@@ -849,7 +851,7 @@ private fun EditOverlay(
         ) {
             Icon(
                 Icons.Filled.Edit,
-                contentDescription = "Renommer le widget",
+                contentDescription = stringResource(R.string.edit_widget_name),
                 tint = TextPrimary,
                 modifier = Modifier.size(13.dp)
             )
@@ -870,7 +872,7 @@ private fun EditOverlay(
         ) {
             Icon(
                 Icons.Filled.Close,
-                contentDescription = "Supprimer le widget",
+                contentDescription = stringResource(R.string.delete_widget),
                 tint = TextPrimary,
                 modifier = Modifier.size(14.dp)
             )

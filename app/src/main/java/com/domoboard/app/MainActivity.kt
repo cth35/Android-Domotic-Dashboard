@@ -2,12 +2,18 @@ package com.domoboard.app
 
 import android.os.Build
 import android.os.Bundle
+import android.content.res.Configuration
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -18,6 +24,7 @@ import com.domoboard.app.ui.dashboard.DashboardScreen
 import com.domoboard.app.ui.dashboard.DashboardViewModel
 import com.domoboard.app.ui.dashboard.NightModeEffect
 import com.domoboard.app.ui.theme.DomoBoardTheme
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
 
@@ -58,10 +65,28 @@ class MainActivity : ComponentActivity() {
         viewModel.load()
 
         setContent {
-            DomoBoardTheme {
-                val config by viewModel.config.collectAsState()
-                NightModeEffect(settings = config.settings)
-                DashboardScreen(viewModel = viewModel)
+            val config by viewModel.config.collectAsState()
+            val localizedContext = remember(config.settings.language) {
+                val locale = Locale.forLanguageTag(config.settings.language)
+                Locale.setDefault(locale)
+                val localizedConfiguration = Configuration(resources.configuration).apply {
+                    setLocale(locale)
+                }
+                @Suppress("DEPRECATION")
+                resources.updateConfiguration(localizedConfiguration, resources.displayMetrics)
+                @Suppress("DEPRECATION")
+                applicationContext.resources.updateConfiguration(localizedConfiguration, applicationContext.resources.displayMetrics)
+                createConfigurationContext(localizedConfiguration)
+            }
+            CompositionLocalProvider(
+                LocalContext provides localizedContext,
+                LocalConfiguration provides localizedContext.resources.configuration,
+                LocalActivityResultRegistryOwner provides this@MainActivity
+            ) {
+                DomoBoardTheme {
+                    NightModeEffect(settings = config.settings)
+                    DashboardScreen(viewModel = viewModel)
+                }
             }
         }
     }

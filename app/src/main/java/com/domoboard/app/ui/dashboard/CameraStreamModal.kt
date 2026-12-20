@@ -29,10 +29,12 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
+import com.domoboard.app.R
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import coil.request.CachePolicy
@@ -185,8 +187,8 @@ fun CameraStreamModal(
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = when (playbackState) {
-                                    RtspPlaybackState.ERROR -> "Flux indisponible"
-                                    else -> "Connexion au flux..."
+                                    RtspPlaybackState.ERROR -> stringResource(R.string.camera_stream_unavailable)
+                                    else -> stringResource(R.string.connecting_to_stream)
                                 },
                                 color = Color(0xFFC8C9CC),
                                 fontSize = 12.sp
@@ -211,7 +213,7 @@ fun CameraStreamModal(
                     .align(Alignment.TopEnd)
                     .padding(8.dp)
             ) {
-                Icon(Icons.Filled.Close, contentDescription = "Fermer", tint = Color.White)
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.close), tint = Color.White)
             }
         }
     }

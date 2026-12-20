@@ -7,6 +7,10 @@
 Install the APK on an Android 7.0 (API 24) or newer device. The dashboard
 device and Domoticz server must be able to reach each other on the network.
 
+The app starts in English. Open **Settings** and choose **Français** under
+**App language** to switch the interface to French; the choice is saved with
+the dashboard configuration. Date and time formats are unchanged.
+
 1. Open Settings in DomoBoard.
 2. Enter the Domoticz host name or IP address and port (usually `8080`).
 3. If Domoticz requires authentication, enter the username and password.
@@ -21,8 +25,8 @@ Enter edit mode with the pencil control. Use **+** to open the widget list:
 
 - Select a discovered Domoticz device or scene/group to add it to the current
   page.
-- Select **Caméra IP** to add a custom camera; its settings open immediately.
-- Select **Horloge & Date** to add the local clock.
+- Select **IP camera** to add a custom camera; its settings open immediately.
+- Select **Clock & date** to add the local clock.
 
 Drag a widget to move it. Use its resize handle to change its size; widgets
 cannot overlap. The delete control removes a widget, and its edit control opens
@@ -45,7 +49,7 @@ current, voltage, electric power or energy) where it can be identified.
 
 ## Configure a camera
 
-Add **Caméra IP** from the widget list. In the camera settings, configure one
+Add **IP camera** from the widget list. In the camera settings, configure one
 or both of:
 
 - **Snapshot JPEG URL**: an HTTP(S) URL returning a JPEG image. The snapshot

@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.domoboard.app.R
 import com.domoboard.app.model.WidgetType
 import com.domoboard.app.ui.theme.*
 import kotlin.math.roundToInt
@@ -177,14 +179,14 @@ fun EditWidgetNameDialog(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Paramètres du widget",
+                        text = stringResource(R.string.widget_settings),
                         color = TextPrimary,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
                     )
                     if (!fallbackName.isNullOrBlank()) {
                         Text(
-                            text = "Nom d'origine : $fallbackName",
+                            text = stringResource(R.string.original_name, fallbackName),
                             color = TextSecondary,
                             fontSize = 11.sp,
                             maxLines = 1,
@@ -194,7 +196,7 @@ fun EditWidgetNameDialog(
                 }
                 if (isDirty) {
                     Text(
-                        text = "Réinitialiser",
+                        text = stringResource(R.string.reset),
                         color = AccentBlue,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -220,7 +222,7 @@ fun EditWidgetNameDialog(
                 contentAlignment = Alignment.Center
             ) {
                 WidgetPreviewCard(
-                    label = labelText.ifBlank { fallbackName ?: "Nom du widget" },
+                    label = labelText.ifBlank { fallbackName ?: stringResource(R.string.widget_name) },
                     isSensor = isSensor,
                     sensorMode = sensorModeText,
                     background = previewColor ?: SurfaceDark,
@@ -238,7 +240,7 @@ fun EditWidgetNameDialog(
                     .padding(horizontal = 20.dp)
             ) {
                 // --- Name ---
-                SectionLabel("Nom")
+                SectionLabel(stringResource(R.string.name))
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier
@@ -251,7 +253,7 @@ fun EditWidgetNameDialog(
                     Box(modifier = Modifier.weight(1f).padding(vertical = 14.dp)) {
                         if (labelText.isEmpty()) {
                             Text(
-                                text = fallbackName ?: "Nom du widget",
+                                text = fallbackName ?: stringResource(R.string.widget_name),
                                 color = TextMuted,
                                 fontSize = 14.sp,
                                 maxLines = 1,
@@ -277,7 +279,7 @@ fun EditWidgetNameDialog(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
-                                contentDescription = "Effacer",
+                                contentDescription = stringResource(R.string.clear),
                                 tint = TextSecondary,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -288,7 +290,7 @@ fun EditWidgetNameDialog(
                 // --- Sensor mode ---
                 if (isSensor) {
                     Spacer(Modifier.height(20.dp))
-                    SectionLabel("Affichage du capteur")
+                    SectionLabel(stringResource(R.string.sensor_display))
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier
@@ -299,21 +301,21 @@ fun EditWidgetNameDialog(
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         SensorModeSegment(
-                            title = "Température",
+                            title = stringResource(R.string.temperature),
                             icons = listOf(Icons.Filled.Thermostat),
                             isSelected = sensorModeText == "temp",
                             onClick = { sensorModeText = "temp" },
                             modifier = Modifier.weight(1f)
                         )
                         SensorModeSegment(
-                            title = "Humidité",
+                            title = stringResource(R.string.humidity),
                             icons = listOf(Icons.Filled.WaterDrop),
                             isSelected = sensorModeText == "humidity",
                             onClick = { sensorModeText = "humidity" },
                             modifier = Modifier.weight(1f)
                         )
                         SensorModeSegment(
-                            title = "Les deux",
+                            title = stringResource(R.string.both),
                             icons = listOf(Icons.Filled.Thermostat, Icons.Filled.WaterDrop),
                             isSelected = sensorModeText == "both",
                             onClick = { sensorModeText = "both" },
@@ -324,18 +326,18 @@ fun EditWidgetNameDialog(
 
                 if (isCamera) {
                     Spacer(Modifier.height(20.dp))
-                    SectionLabel("Paramètres caméra")
+                    SectionLabel(stringResource(R.string.camera_settings))
                     Spacer(Modifier.height(8.dp))
 
                     CameraTextField(
-                        label = "URL snapshot JPEG",
+                        label = stringResource(R.string.jpeg_snapshot_url),
                         value = cameraUrlText,
                         placeholder = "http://192.168.1.50/snapshot.jpg",
                         onValueChange = { cameraUrlText = it }
                     )
                     Spacer(Modifier.height(8.dp))
                     CameraTextField(
-                        label = "URL flux RTSP",
+                        label = stringResource(R.string.rtsp_stream_url),
                         value = cameraRtspUrlText,
                         placeholder = "rtsp://192.168.1.50:554/stream1",
                         onValueChange = { cameraRtspUrlText = it }
@@ -346,13 +348,13 @@ fun EditWidgetNameDialog(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         CameraNumberField(
-                            label = "Actualisation (sec)",
+                            label = stringResource(R.string.refresh_seconds),
                             value = cameraRefreshText,
                             onValueChange = { cameraRefreshText = it.filter(Char::isDigit).take(4) },
                             modifier = Modifier.weight(1f)
                         )
                         CameraNumberField(
-                            label = "Fermeture auto (sec)",
+                            label = stringResource(R.string.auto_close_seconds),
                             value = cameraAutoCloseText,
                             onValueChange = { cameraAutoCloseText = it.filter(Char::isDigit).take(5) },
                             modifier = Modifier.weight(1f)
@@ -360,7 +362,7 @@ fun EditWidgetNameDialog(
                     }
 
                     Spacer(Modifier.height(10.dp))
-                    SectionLabel("Affichage snapshot")
+                    SectionLabel(stringResource(R.string.snapshot_display))
                     Spacer(Modifier.height(6.dp))
                     Row(
                         modifier = Modifier
@@ -371,13 +373,13 @@ fun EditWidgetNameDialog(
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         CameraSegment(
-                            title = "Recadrer",
+                            title = stringResource(R.string.crop),
                             selected = cameraImageScaleText == "crop",
                             onClick = { cameraImageScaleText = "crop" },
                             modifier = Modifier.weight(1f)
                         )
                         CameraSegment(
-                            title = "Afficher tout",
+                            title = stringResource(R.string.fit_image),
                             selected = cameraImageScaleText == "fit",
                             onClick = { cameraImageScaleText = "fit" },
                             modifier = Modifier.weight(1f)
@@ -385,7 +387,7 @@ fun EditWidgetNameDialog(
                     }
 
                     Spacer(Modifier.height(10.dp))
-                    SectionLabel("Lecteur RTSP")
+                    SectionLabel(stringResource(R.string.rtsp_player))
                     Spacer(Modifier.height(6.dp))
                     Row(
                         modifier = Modifier
@@ -396,19 +398,19 @@ fun EditWidgetNameDialog(
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         CameraSegment(
-                            title = "Global",
+                            title = "libVLC",
                             selected = cameraUseRtspNativeText == "inherit",
                             onClick = { cameraUseRtspNativeText = "inherit" },
                             modifier = Modifier.weight(1f)
                         )
                         CameraSegment(
-                            title = "libVLC",
+                            title = stringResource(R.string.global),
                             selected = cameraUseRtspNativeText == "vlc",
                             onClick = { cameraUseRtspNativeText = "vlc" },
                             modifier = Modifier.weight(1f)
                         )
                         CameraSegment(
-                            title = "Natif",
+                            title = stringResource(R.string.native_player),
                             selected = cameraUseRtspNativeText == "native",
                             onClick = { cameraUseRtspNativeText = "native" },
                             modifier = Modifier.weight(1f)
@@ -417,7 +419,7 @@ fun EditWidgetNameDialog(
 
                     Spacer(Modifier.height(8.dp))
                     CameraTextField(
-                        label = "Idx déclencheur Domoticz (optionnel)",
+                        label = stringResource(R.string.domoticz_trigger_idx),
                         value = cameraTriggerIdText,
                         placeholder = "idx:24",
                         onValueChange = { cameraTriggerIdText = it }
@@ -426,7 +428,7 @@ fun EditWidgetNameDialog(
 
                 // --- Background color ---
                 Spacer(Modifier.height(20.dp))
-                SectionLabel("Couleur de fond")
+                SectionLabel(stringResource(R.string.background_color))
                 Spacer(Modifier.height(10.dp))
 
                 FlowRow(
@@ -457,7 +459,7 @@ fun EditWidgetNameDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (showAllColors) "Moins de couleurs" else "Plus de couleurs",
+                        text = stringResource(if (showAllColors) R.string.fewer_colors else R.string.more_colors),
                         color = AccentBlue,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
@@ -495,7 +497,7 @@ fun EditWidgetNameDialog(
                         Spacer(Modifier.width(10.dp))
                         Box(modifier = Modifier.weight(1f)) {
                             if (colorHexText.isEmpty()) {
-                                Text(text = "Code hex  (#RRGGBB)", color = TextMuted, fontSize = 13.sp)
+                                Text(text = stringResource(R.string.hex_code), color = TextMuted, fontSize = 13.sp)
                             }
                             BasicTextField(
                                 value = colorHexText,
@@ -523,7 +525,7 @@ fun EditWidgetNameDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SectionLabel("Opacité")
+                    SectionLabel(stringResource(R.string.opacity))
                     Text(
                         text = "${(alphaValue * 100).roundToInt()}%",
                         color = TextPrimary,
@@ -549,7 +551,7 @@ fun EditWidgetNameDialog(
 
                 // --- Flash Animation ---
                 Spacer(Modifier.height(20.dp))
-                SectionLabel("Animation de mise à jour (Néon)")
+                SectionLabel(stringResource(R.string.update_animation_neon))
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier
@@ -561,7 +563,7 @@ fun EditWidgetNameDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = "Effet flash néon", color = TextPrimary, fontSize = 14.sp)
+                    Text(text = stringResource(R.string.neon_flash_effect), color = TextPrimary, fontSize = 14.sp)
                     Switch(
                         checked = updateFlashEnabled,
                         onCheckedChange = { updateFlashEnabled = it },
@@ -572,7 +574,7 @@ fun EditWidgetNameDialog(
                 // --- Sparkline Temperature Gradient ---
                 if (widgetType == WidgetType.THERMOSTAT || widgetType == WidgetType.SENSOR) {
                     Spacer(Modifier.height(20.dp))
-                    SectionLabel("Gradient Sparkline (Température)")
+                    SectionLabel(stringResource(R.string.sparkline_temperature_gradient))
                     Spacer(Modifier.height(8.dp))
                     Row(
                         modifier = Modifier
@@ -584,8 +586,8 @@ fun EditWidgetNameDialog(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(text = "Colorer en gradient (Bleu → Rouge)", color = TextPrimary, fontSize = 14.sp)
-                            Text(text = "Adapte la couleur de la courbe selon la température", color = TextSecondary, fontSize = 11.sp)
+                            Text(text = stringResource(R.string.gradient_blue_red), color = TextPrimary, fontSize = 14.sp)
+                            Text(text = stringResource(R.string.temperature_gradient_description), color = TextSecondary, fontSize = 11.sp)
                         }
                         Switch(
                             checked = sparklineGradient,
@@ -601,7 +603,7 @@ fun EditWidgetNameDialog(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Seuil min (°C)", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.minimum_threshold_c), color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.height(4.dp))
                                 Row(
                                     modifier = Modifier
@@ -622,7 +624,7 @@ fun EditWidgetNameDialog(
                                 }
                             }
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Seuil max (°C)", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.maximum_threshold_c), color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.height(4.dp))
                                 Row(
                                     modifier = Modifier
@@ -671,7 +673,7 @@ fun EditWidgetNameDialog(
                         .padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Annuler", color = TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.cancel), color = TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Box(
                     modifier = Modifier
@@ -704,7 +706,7 @@ fun EditWidgetNameDialog(
                         .padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Enregistrer", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.save), color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -750,7 +752,7 @@ private fun WidgetPreviewCard(
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            text = "à l'instant",
+            text = stringResource(R.string.just_now),
             color = TextSecondary,
             fontSize = 10.sp,
             textAlign = TextAlign.Center,
@@ -906,7 +908,7 @@ private fun DefaultColorButton(
         ) {
             Icon(
                 imageVector = Icons.Filled.FormatColorReset,
-                contentDescription = "Couleur par défaut",
+                contentDescription = stringResource(R.string.default_color),
                 tint = TextSecondary,
                 modifier = Modifier.size(14.dp)
             )
@@ -935,7 +937,7 @@ private fun BgPresetButton(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Filled.Check,
-                    contentDescription = "Sélectionné",
+                    contentDescription = stringResource(R.string.selected_color),
                     tint = checkTint,
                     modifier = Modifier.size(16.dp)
                 )

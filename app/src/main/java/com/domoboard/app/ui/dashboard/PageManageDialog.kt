@@ -1,5 +1,6 @@
 package com.domoboard.app.ui.dashboard
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.domoboard.app.R
 import com.domoboard.app.model.GridConfig
 import com.domoboard.app.ui.theme.AccentBlue
 import com.domoboard.app.ui.theme.AccentRed
@@ -58,10 +60,10 @@ fun PageManageDialog(
                 .fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text(text = "Parametres de la page", color = TextPrimary, fontSize = 16.sp)
+                Text(text = stringResource(R.string.page_settings), color = TextPrimary, fontSize = 16.sp)
                 Spacer(Modifier.height(16.dp))
 
-                Text(text = "Nom", color = TextSecondary, fontSize = 11.sp)
+                Text(text = stringResource(R.string.page_name), color = TextSecondary, fontSize = 11.sp)
                 Spacer(Modifier.height(6.dp))
                 BasicTextField(
                     value = name,
@@ -77,7 +79,7 @@ fun PageManageDialog(
 
                 Spacer(Modifier.height(20.dp))
 
-                Text(text = "Colonnes (densite horizontale)", color = TextSecondary, fontSize = 11.sp)
+                Text(text = stringResource(R.string.columns_density), color = TextSecondary, fontSize = 11.sp)
                 Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier
@@ -89,18 +91,18 @@ fun PageManageDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     IconButton(onClick = { columns = (columns - 1).coerceAtLeast(2) }) {
-                        Icon(Icons.Filled.Remove, contentDescription = "Moins", tint = TextPrimary)
+                        Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease), tint = TextPrimary)
                     }
-                    Text(text = "$columns colonnes", color = TextPrimary, fontSize = 14.sp)
+                    Text(text = stringResource(R.string.columns_count, columns), color = TextPrimary, fontSize = 14.sp)
                     IconButton(onClick = { columns = (columns + 1).coerceAtMost(12) }) {
-                        Icon(Icons.Filled.Add, contentDescription = "Plus", tint = TextPrimary)
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase), tint = TextPrimary)
                     }
                 }
 
                 Spacer(Modifier.height(20.dp))
 
                 var rows by remember { mutableIntStateOf(currentGrid.rows) }
-                Text(text = "Lignes (hauteur de l'ecran)", color = TextSecondary, fontSize = 11.sp)
+                Text(text = stringResource(R.string.rows_screen_height), color = TextSecondary, fontSize = 11.sp)
                 Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier
@@ -112,15 +114,15 @@ fun PageManageDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     IconButton(onClick = { rows = (rows - 1).coerceAtLeast(0) }) {
-                        Icon(Icons.Filled.Remove, contentDescription = "Moins", tint = TextPrimary)
+                        Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease), tint = TextPrimary)
                     }
                     Text(
-                        text = if (rows == 0) "Auto (defilement)" else "$rows lignes (fit)",
+                        text = if (rows == 0) stringResource(R.string.auto_scroll) else stringResource(R.string.rows_count, rows),
                         color = TextPrimary,
                         fontSize = 14.sp
                     )
                     IconButton(onClick = { rows = (rows + 1).coerceAtMost(12) }) {
-                        Icon(Icons.Filled.Add, contentDescription = "Plus", tint = TextPrimary)
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase), tint = TextPrimary)
                     }
                 }
 
@@ -136,7 +138,7 @@ fun PageManageDialog(
                             .padding(vertical = 12.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Enregistrer", color = TextPrimary, fontSize = 13.sp)
+                        Text(stringResource(R.string.save), color = TextPrimary, fontSize = 13.sp)
                     }
 
                     if (canDelete) {
@@ -148,7 +150,7 @@ fun PageManageDialog(
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Supprimer", tint = AccentRed, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete), tint = AccentRed, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
@@ -161,7 +163,7 @@ fun PageManageDialog(
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Annuler", color = TextSecondary, fontSize = 13.sp)
+                    Text(stringResource(R.string.cancel), color = TextSecondary, fontSize = 13.sp)
                 }
             }
         }

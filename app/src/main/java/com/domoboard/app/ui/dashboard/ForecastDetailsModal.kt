@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.domoboard.app.R
 import com.domoboard.app.data.ForecastDay
 import com.domoboard.app.data.WidgetLiveState
 import com.domoboard.app.ui.theme.*
@@ -67,7 +69,11 @@ fun ForecastDetailsModal(
                         .padding(start = 110.dp, end = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    listOf("Matin", "Après-midi", "Soirée").forEach { 
+                    listOf(
+                        stringResource(R.string.forecast_morning),
+                        stringResource(R.string.forecast_afternoon),
+                        stringResource(R.string.forecast_evening)
+                    ).forEach {
                         Text(
                             text = it,
                             color = TextSecondary,
@@ -106,7 +112,7 @@ fun ForecastDetailsModal(
                         .clickable(onClick = onDismiss)
                         .padding(horizontal = 40.dp, vertical = 10.dp)
                 ) {
-                    Text("FERMER", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text(stringResource(R.string.close).uppercase(), color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                 }
             }
         }
@@ -115,6 +121,14 @@ fun ForecastDetailsModal(
 
 @Composable
 private fun ForecastDayRow(day: ForecastDay) {
+    val currentLocale = java.util.Locale.getDefault()
+    val formattedDayLabel = androidx.compose.runtime.remember(day.dateIso, currentLocale) {
+        runCatching {
+            val parsed = java.text.SimpleDateFormat("yyyy-MM-dd", currentLocale).parse(day.dateIso) ?: return@runCatching day.dayLabel
+            java.text.SimpleDateFormat("EEE", currentLocale).format(parsed).replaceFirstChar { it.uppercase() }
+        }.getOrDefault(day.dayLabel)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -128,13 +142,13 @@ private fun ForecastDayRow(day: ForecastDay) {
             // Left Column: Day, Condition, Min/Max
             Column(modifier = Modifier.width(90.dp)) {
                 Text(
-                    text = day.dayLabel,
+                    text = formattedDayLabel,
                     color = TextPrimary,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Black
                 )
                 Text(
-                    text = day.condition,
+                    text = stringResource(com.domoboard.app.data.weather.WeatherCodeMapper.resourceId(day.weatherCode)),
                     color = TextSecondary,
                     fontSize = 11.sp,
                     maxLines = 1,

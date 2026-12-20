@@ -792,7 +792,7 @@ class DashboardViewModel(
             y = 0,
             w = 2,
             h = 2,
-            label = "Caméra",
+            label = null,
             source = WidgetSource(provider = "camera")
         )
         addWidget(newWidget)

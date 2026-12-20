@@ -30,7 +30,7 @@ class CameraRepository {
                 widget.id to WidgetStateEntry(
                     state = WidgetLiveState.Camera(
                         isLive = true, // On suppose la caméra active par défaut
-                        label = widget.label ?: "Caméra"
+                        label = widget.label.orEmpty()
                     ),
                     lastUpdate = System.currentTimeMillis()
                 )

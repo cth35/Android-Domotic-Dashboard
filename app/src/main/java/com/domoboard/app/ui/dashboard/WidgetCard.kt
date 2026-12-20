@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +53,7 @@ import coil.compose.AsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
 import com.domoboard.app.camera.RtspThumbnailGrabber
+import com.domoboard.app.R
 import com.domoboard.app.data.SensorKind
 import com.domoboard.app.data.WidgetLiveState
 import com.domoboard.app.data.WidgetStateEntry
@@ -67,15 +69,19 @@ import java.util.Locale
  * "just now" / "Xmin ago" / "Xh ago" under 24h,
  * day/month date beyond.
  */
-fun formatRelativeTime(epochMillis: Long, now: Long = System.currentTimeMillis()): String {
+fun formatRelativeTime(
+    epochMillis: Long,
+    now: Long = System.currentTimeMillis(),
+    context: android.content.Context
+): String {
     val diffMs = (now - epochMillis).coerceAtLeast(0)
     val diffMin = diffMs / 60_000
     val diffHour = diffMs / 3_600_000
 
     return when {
-        diffMin < 1 -> "à l'instant"
-        diffHour < 1 -> "il y a ${diffMin}min"
-        diffHour < 24 -> "il y a ${diffHour}h"
+        diffMin < 1 -> context.getString(R.string.just_now)
+        diffHour < 1 -> context.getString(R.string.minutes_ago, diffMin.toInt())
+        diffHour < 24 -> context.getString(R.string.hours_ago, diffHour.toInt())
         else -> SimpleDateFormat("dd/MM", Locale.FRANCE).format(Date(epochMillis))
     }
 }
@@ -358,10 +364,10 @@ private fun BinarySensorContent(state: WidgetLiveState.BinarySensor?) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = when {
-                    isContact && isOn -> "OUVERT"
-                    isContact && !isOn -> "FERMÉ"
-                    isOn -> "MOUVEMENT"
-                    else -> "AUCUN"
+                    isContact && isOn -> stringResource(R.string.open).uppercase()
+                    isContact && !isOn -> stringResource(R.string.closed).uppercase()
+                    isOn -> stringResource(R.string.movement).uppercase()
+                    else -> stringResource(R.string.no_movement).uppercase()
                 },
                 color = if (isOn) TextPrimary else TextSecondary,
                 fontSize = 12.sp,
@@ -373,6 +379,7 @@ private fun BinarySensorContent(state: WidgetLiveState.BinarySensor?) {
 
 @Composable
 private fun RelativeTimeBadge(lastUpdate: Long) {
+    val context = LocalContext.current
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -381,7 +388,7 @@ private fun RelativeTimeBadge(lastUpdate: Long) {
         }
     }
     Text(
-        text = formatRelativeTime(lastUpdate, now),
+        text = formatRelativeTime(lastUpdate, now, context),
         color = TextSecondary,
         fontSize = 12.sp,
         textAlign = TextAlign.Center,
@@ -391,8 +398,13 @@ private fun RelativeTimeBadge(lastUpdate: Long) {
 
 @Composable
 private fun WeatherContent(state: WidgetLiveState.Weather?) {
+    val context = LocalContext.current
     val code = state?.weatherCode
     val vigilanceLevel = state?.vigilanceLevel
+    val vigilanceColorName = localizedVigilanceColor(context, vigilanceLevel)
+    val vigilancePhenomenons = state?.vigilancePhenomenons
+        ?.map { localizedVigilancePhenomenon(context, it.first) }
+        .orEmpty()
     val vigilanceColor = when (vigilanceLevel) {
         1 -> Color(0xFF4CAF50) // Green
         2 -> Color(0xFFFFEB3B) // Yellow
@@ -414,7 +426,9 @@ private fun WeatherContent(state: WidgetLiveState.Weather?) {
             lineHeight = 32.sp
         )
         Text(
-            text = state?.let { "${it.condition} · ${it.min}°/${it.max}°" } ?: "Chargement...",
+            text = state?.let {
+                "${stringResource(com.domoboard.app.data.weather.WeatherCodeMapper.resourceId(it.weatherCode))} · ${it.min}°/${it.max}°"
+            } ?: stringResource(R.string.loading),
             color = TextSecondary,
             fontSize = 9.sp,
             textAlign = TextAlign.Center,
@@ -427,11 +441,10 @@ private fun WeatherContent(state: WidgetLiveState.Weather?) {
             Text(
                 text = buildAnnotatedString {
                     withStyle(SpanStyle(color = vigilanceColor, fontWeight = FontWeight.Bold)) {
-                        val phenos = state.vigilancePhenomenons.map { it.first }.distinct()
-                        if (phenos.isNotEmpty()) {
-                            append("⚠️ ${state.vigilanceColorName} : ${phenos.joinToString(" · ")}")
+                        if (vigilancePhenomenons.isNotEmpty()) {
+                            append("⚠️ $vigilanceColorName : ${vigilancePhenomenons.distinct().joinToString(" · ")}")
                         } else {
-                            append("⚠️ Vigilance ${state.vigilanceColorName}")
+                            append("⚠️ ${context.getString(R.string.vigilance_label)} $vigilanceColorName")
                         }
                     }
                 },
@@ -460,7 +473,7 @@ private fun ForecastContent(state: WidgetLiveState.Forecast?) {
     if (days.isEmpty()) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             WidgetIcon(Icons.Filled.Cloud, TextSecondary)
-            Text(text = "Prevision 7 jours", color = TextSecondary, fontSize = 11.sp)
+            Text(text = stringResource(R.string.seven_day_forecast), color = TextSecondary, fontSize = 11.sp)
         }
         return
     }
@@ -567,7 +580,7 @@ private fun LightContent(config: WidgetConfig, state: WidgetLiveState.Light?) {
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = if (isOn) "ON" else "OFF",
+                text = stringResource(if (isOn) R.string.on else R.string.off).uppercase(),
                 color = if (isOn) TextPrimary else TextSecondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
@@ -631,8 +644,8 @@ private fun ShutterButtonsContent(
         }
         Text(
             text = when (percent) {
-                0 -> "FERMÉ"
-                100 -> "OUVERT"
+                0 -> stringResource(R.string.closed).uppercase()
+                100 -> stringResource(R.string.open).uppercase()
                 else -> "$percent%"
             },
             color = textColor,
@@ -690,7 +703,7 @@ private fun LockContent(state: WidgetLiveState.Lock?) {
             modifier = Modifier.size(28.dp)
         )
         Text(
-            text = if (locked) "VERROUILLÉ" else "DÉVERROUILLÉ",
+            text = stringResource(if (locked) R.string.locked else R.string.unlocked).uppercase(),
             color = if (locked) TextSecondary else AccentRed,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
@@ -843,7 +856,7 @@ private fun SelectorContent(
 @Composable
 private fun SelectorDefaultContent(state: WidgetLiveState.Selector?) {
     val levelIdx = (state?.currentLevel ?: 0) / 10
-    val levelName = state?.levels?.getOrNull(levelIdx) ?: "Off"
+    val levelName = state?.levels?.getOrNull(levelIdx) ?: stringResource(R.string.off)
     val isOn = (state?.currentLevel ?: 0) > 0
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -897,7 +910,7 @@ private fun SelectorButtonsContent(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (showStatus) {
             val currentIdx = currentLevel / 10
-            val currentName = allLevels.getOrNull(currentIdx) ?: "Off"
+            val currentName = allLevels.getOrNull(currentIdx) ?: stringResource(R.string.off)
             Text(
                 text = currentName.uppercase(),
                 color = if (currentLevel > 0) AccentGreen else TextSecondary,
@@ -1004,7 +1017,7 @@ private fun SceneContent(state: WidgetLiveState.Scene?) {
         )
         if (state?.isGroup == true) {
             Text(
-                text = if (isOn) "ACTIF" else "INACTIF",
+                text = stringResource(if (isOn) R.string.active else R.string.inactive).uppercase(),
                 color = TextSecondary,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold
@@ -1125,7 +1138,9 @@ private fun CameraContent(config: WidgetConfig, state: WidgetLiveState.Camera?) 
         }
 
         Text(
-            text = state?.label ?: config.label ?: "Camera",
+            text = state?.label?.takeIf { it.isNotBlank() }
+                ?: config.label?.takeIf { it.isNotBlank() }
+                ?: stringResource(R.string.camera),
             color = TextPrimary,
             fontSize = 11.sp,
             modifier = Modifier.align(Alignment.BottomStart).padding(6.dp)

@@ -149,10 +149,10 @@ class WeatherRepository(private val client: OpenMeteoClient) {
         )
     }
 
-    /** "yyyy-MM-dd" -> "Mon"/"Tue"/... in French. Falls back to "--" if the format is unexpected. */
+    /** "yyyy-MM-dd" -> "Mon"/"Tue"/... according to current Locale. Falls back to "--" if the format is unexpected. */
     private fun formatDayLabel(isoDate: String): String = runCatching {
-        val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.FRANCE).parse(isoDate) ?: return "--"
-        SimpleDateFormat("EEE", Locale.FRANCE).format(parsed).replaceFirstChar { it.uppercase() }
+        val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).parse(isoDate) ?: return "--"
+        SimpleDateFormat("EEE", Locale.getDefault()).format(parsed).replaceFirstChar { it.uppercase() }
     }.getOrDefault("--")
 
     /** "yyyy-MM-dd'T'HH:mm" -> "HH:mm" */

@@ -28,6 +28,7 @@ data class DashboardConfig(
  */
 @Serializable
 data class AppSettings(
+    val language: String = "en",
     val domoticzHost: String = "192.168.1.10",
     val domoticzPort: Int = 8080,
     val domoticzUseHttps: Boolean = false,
@@ -64,7 +65,7 @@ data class AppSettings(
 @Serializable
 data class DashboardPage(
     val id: String = "page_1",
-    val name: String = "Accueil",
+    val name: String = "Home",
     val grid: GridConfig = GridConfig(),
     val widgets: List<WidgetConfig> = emptyList()
 )

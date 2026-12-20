@@ -31,6 +31,14 @@ and test tasks when validating changes.
 `DomoBoardApp` creates the shared configuration repository, starts the
 configuration server and schedules any enabled screen-power alarms.
 
+## Localization
+
+The persisted `settings.language` value defaults to `en`; the UI currently
+offers `en` and `fr`. Android string resources live in `res/values` and
+`res/values-fr`, and `MainActivity` provides a locale-configured context to
+Compose. Add future languages as resource directories and language choices.
+Date and time formatting remains unchanged and is not driven by this setting.
+
 ## Dashboard configuration
 
 The root JSON object has `settings` and a list of `pages`. Each page has an id,

@@ -21,9 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.domoboard.app.R
 import com.domoboard.app.ui.theme.AccentBlue
 import com.domoboard.app.ui.theme.SurfaceDark
 import com.domoboard.app.ui.theme.SurfaceVariantDark
@@ -84,7 +86,7 @@ fun LightAdjustDialog(
                 Text(text = label, color = TextPrimary, fontSize = 14.sp)
 
                 Spacer(Modifier.height(16.dp))
-                Text(text = "Luminosite", color = TextSecondary, fontSize = 11.sp)
+                Text(text = stringResource(R.string.brightness), color = TextSecondary, fontSize = 11.sp)
                 Spacer(Modifier.height(8.dp))
 
                 Row(
@@ -112,7 +114,7 @@ fun LightAdjustDialog(
 
                 if (isWhiteTunable) {
                     Spacer(Modifier.height(20.dp))
-                    Text(text = "Nuances de blanc", color = TextSecondary, fontSize = 11.sp)
+                    Text(text = stringResource(R.string.white_shades), color = TextSecondary, fontSize = 11.sp)
                     Spacer(Modifier.height(8.dp))
 
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -127,7 +129,7 @@ fun LightAdjustDialog(
 
                 if (isColorLight) {
                     Spacer(Modifier.height(20.dp))
-                    Text(text = "Couleurs", color = TextSecondary, fontSize = 11.sp)
+                    Text(text = stringResource(R.string.colors), color = TextSecondary, fontSize = 11.sp)
                     Spacer(Modifier.height(8.dp))
 
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -149,7 +151,7 @@ fun LightAdjustDialog(
                         .clickable(onClick = onDismiss)
                         .padding(horizontal = 20.dp, vertical = 10.dp)
                 ) {
-                    Text("Fermer", color = TextPrimary, fontSize = 13.sp)
+                    Text(stringResource(R.string.close), color = TextPrimary, fontSize = 13.sp)
                 }
             }
         }
@@ -174,7 +176,7 @@ private fun ColorPresetButton(
         if (isSelected) {
             Icon(
                 Icons.Filled.Check,
-                contentDescription = "Selectionne",
+                contentDescription = stringResource(R.string.selected),
                 tint = Color.Black.copy(alpha = 0.6f),
                 modifier = Modifier.size(16.dp)
             )
