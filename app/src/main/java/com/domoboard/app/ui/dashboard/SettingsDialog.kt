@@ -10,6 +10,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -38,6 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -118,7 +124,11 @@ fun SettingsDialog(
 
     var nightModeEnabled by rememberSaveable { mutableStateOf(initial.nightModeEnabled) }
     var nightStartHour by rememberSaveable { mutableStateOf(initial.nightStartHour) }
+    var nightStartMinute by rememberSaveable { mutableStateOf(initial.nightStartMinute) }
     var nightEndHour by rememberSaveable { mutableStateOf(initial.nightEndHour) }
+    var nightEndMinute by rememberSaveable { mutableStateOf(initial.nightEndMinute) }
+    val startMinuteOfDay = nightStartHour * 60 + nightStartMinute
+    val endMinuteOfDay = nightEndHour * 60 + nightEndMinute
     var nightBrightnessPercent by rememberSaveable {
         mutableStateOf(
             if (initial.nightBrightness.isNaN()) 3
@@ -161,7 +171,8 @@ fun SettingsDialog(
         host != initial.domoticzHost || port != initial.domoticzPort.toString() ||
         username != initial.domoticzUsername.orEmpty() || password != initial.domoticzPassword.orEmpty() ||
         useHttps != initial.domoticzUseHttps || nightModeEnabled != initial.nightModeEnabled ||
-        nightStartHour != initial.nightStartHour || nightEndHour != initial.nightEndHour ||
+        nightStartHour != initial.nightStartHour || nightStartMinute != initial.nightStartMinute ||
+        nightEndHour != initial.nightEndHour || nightEndMinute != initial.nightEndMinute ||
         nightBrightnessPercent != (if (initial.nightBrightness.isNaN()) 3 else
             (initial.nightBrightness * 100).coerceIn(1f, 100f).roundToInt()) ||
         nightScreenOffEnabled != initial.nightScreenOffEnabled ||
@@ -415,8 +426,8 @@ fun SettingsDialog(
                         title = stringResource(R.string.night_mode),
                         summary = if (nightModeEnabled) stringResource(
                             R.string.night_schedule_summary,
-                            stringResource(R.string.settings_hour, nightStartHour),
-                            stringResource(R.string.settings_hour, nightEndHour),
+                            stringResource(R.string.settings_time, nightStartHour, nightStartMinute),
+                            stringResource(R.string.settings_time, nightEndHour, nightEndMinute),
                             nightBrightnessPercent
                         ) else stringResource(R.string.inactive),
                         expanded = expandedSection == "night",
@@ -434,15 +445,25 @@ fun SettingsDialog(
 
                         if (nightModeEnabled) {
                             Spacer(Modifier.height(10.dp))
-                            HourPickerField(label = stringResource(R.string.start), hour = nightStartHour, onChange = { nightStartHour = it })
+                            TimePickerField(
+                                label = stringResource(R.string.start),
+                                hour = nightStartHour,
+                                minute = nightStartMinute,
+                                onChange = { hour, minute -> nightStartHour = hour; nightStartMinute = minute }
+                            )
                             Spacer(Modifier.height(8.dp))
-                            HourPickerField(label = stringResource(R.string.end), hour = nightEndHour, onChange = { nightEndHour = it })
+                            TimePickerField(
+                                label = stringResource(R.string.end),
+                                hour = nightEndHour,
+                                minute = nightEndMinute,
+                                onChange = { hour, minute -> nightEndHour = hour; nightEndMinute = minute }
+                            )
                             Spacer(Modifier.height(8.dp))
-                            if (nightStartHour >= nightEndHour) {
+                            if (startMinuteOfDay >= endMinuteOfDay) {
                                 Text(
-                                    stringResource(if (nightStartHour == nightEndHour)
+                                    stringResource(if (startMinuteOfDay == endMinuteOfDay)
                                         R.string.night_schedule_empty else R.string.night_schedule_overnight),
-                                    color = if (nightStartHour == nightEndHour) AccentRed else TextSecondary,
+                                    color = if (startMinuteOfDay == endMinuteOfDay) AccentRed else TextSecondary,
                                     fontSize = 12.sp
                                 )
                                 Spacer(Modifier.height(8.dp))
@@ -671,7 +692,9 @@ fun SettingsDialog(
                                             httpAuthToken = initial.httpAuthToken,
                                             nightModeEnabled = nightModeEnabled,
                                             nightStartHour = nightStartHour,
+                                            nightStartMinute = nightStartMinute,
                                             nightEndHour = nightEndHour,
+                                            nightEndMinute = nightEndMinute,
                                             nightBrightness = (nightBrightnessPercent / 100f).coerceIn(0.01f, 1f),
                                             nightScreenOffEnabled = nightScreenOffEnabled,
                                             useRtspClientNative = useRtspClientNative,
@@ -735,7 +758,7 @@ private fun ToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean
 }
 
 @Composable
-private fun HourPickerField(label: String, hour: Int, onChange: (Int) -> Unit) {
+private fun TimePickerField(label: String, hour: Int, minute: Int, onChange: (Int, Int) -> Unit) {
     var showPicker by rememberSaveable { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -745,47 +768,143 @@ private fun HourPickerField(label: String, hour: Int, onChange: (Int) -> Unit) {
         Text(label, color = SettingsSecondary, fontSize = 13.sp)
         OutlinedButton(
             onClick = { showPicker = true },
-            modifier = Modifier.semantics {
-                contentDescription = label
-            }
+            modifier = Modifier.semantics { contentDescription = label }
         ) {
-            Text(stringResource(R.string.settings_hour, hour), color = TextPrimary)
+            Text(stringResource(R.string.settings_time, hour, minute), color = TextPrimary)
         }
     }
     if (showPicker) {
-        AlertDialog(
-            onDismissRequest = { showPicker = false },
-            title = { Text(label) },
-            text = {
-                Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
-                    (0..23).chunked(4).forEach { hours ->
-                        Row(Modifier.fillMaxWidth()) {
-                            hours.forEach { candidate ->
-                                TextButton(
-                                    onClick = { onChange(candidate); showPicker = false },
-                                    modifier = Modifier.weight(1f)
-                                        .heightIn(min = 48.dp)
-                                        .background(
-                                            if (candidate == hour) AccentBlue else SurfaceDark,
-                                            RoundedCornerShape(8.dp)
-                                        ),
-                                    contentPadding = PaddingValues(horizontal = 2.dp)
-                                ) {
-                                    Text(stringResource(R.string.settings_hour, candidate), color = TextPrimary)
-                                }
-                            }
-                        }
+        TimeWheelDialog(
+            label = label,
+            hour = hour,
+            minute = minute,
+            onConfirm = { selectedHour, selectedMinute ->
+                onChange(selectedHour, selectedMinute)
+                showPicker = false
+            },
+            onDismiss = { showPicker = false }
+        )
+    }
+}
+
+@Composable
+private fun TimeWheelDialog(
+    label: String,
+    hour: Int,
+    minute: Int,
+    onConfirm: (Int, Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val hourState = rememberLazyListState(initialFirstVisibleItemIndex = hour.coerceIn(0, 23))
+    val minuteState = rememberLazyListState(initialFirstVisibleItemIndex = minute.coerceIn(0, 59))
+    val selectedHour by remember(hourState, hour) {
+        derivedStateOf { hourState.centeredValue(hour.coerceIn(0, 23)) }
+    }
+    val selectedMinute by remember(minuteState, minute) {
+        derivedStateOf { minuteState.centeredValue(minute.coerceIn(0, 59)) }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(label) },
+        text = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TimeWheelColumn(
+                    label = stringResource(R.string.time_hours),
+                    itemCount = 24,
+                    state = hourState,
+                    selectedValue = selectedHour,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(Modifier.width(16.dp).height(240.dp), contentAlignment = Alignment.Center) {
+                    Text(":", color = TextPrimary, fontSize = 28.sp)
+                }
+                TimeWheelColumn(
+                    label = stringResource(R.string.time_minutes),
+                    itemCount = 60,
+                    state = minuteState,
+                    selectedValue = selectedMinute,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !hourState.isScrollInProgress && !minuteState.isScrollInProgress,
+                onClick = { onConfirm(selectedHour, selectedMinute) }
+            ) {
+                Text(stringResource(R.string.confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+        containerColor = SurfaceDark,
+        titleContentColor = TextPrimary
+    )
+}
+
+private fun LazyListState.centeredValue(fallback: Int): Int {
+    val layout = layoutInfo
+    val center = (layout.viewportStartOffset + layout.viewportEndOffset) / 2
+    return layout.visibleItemsInfo.minByOrNull {
+        kotlin.math.abs(it.offset + it.size / 2 - center)
+    }?.index ?: fallback
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun TimeWheelColumn(
+    label: String,
+    itemCount: Int,
+    state: LazyListState,
+    selectedValue: Int,
+    modifier: Modifier = Modifier
+) {
+    val scope = rememberCoroutineScope()
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, color = SettingsSecondary, fontSize = 12.sp)
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.fillMaxWidth().height(48.dp)
+                    .background(AccentBlue.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
+                    .border(1.dp, AccentBlue.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+            )
+            LazyColumn(
+                state = state,
+                flingBehavior = rememberSnapFlingBehavior(state),
+                contentPadding = PaddingValues(vertical = 96.dp),
+                modifier = Modifier.fillMaxSize().semantics { contentDescription = label }
+            ) {
+                items(count = itemCount, key = { it }) { candidate ->
+                    val selected = candidate == selectedValue
+                    Box(
+                        modifier = Modifier.fillMaxWidth().height(48.dp)
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = { scope.launch { state.animateScrollToItem(candidate) } }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.time_component, candidate),
+                            color = if (selected) TextPrimary else SettingsSecondary.copy(
+                                alpha = if (kotlin.math.abs(candidate - selectedValue) == 1) 0.8f else 0.45f
+                            ),
+                            fontSize = if (selected) 30.sp else 22.sp,
+                            lineHeight = 38.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                        )
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showPicker = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-            containerColor = SurfaceDark,
-            titleContentColor = TextPrimary
-        )
+            }
+        }
     }
 }
 

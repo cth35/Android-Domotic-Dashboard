@@ -113,5 +113,7 @@ dependencies {
     // implementation("com.mikepenz:iconics-compose:5.4.0")
     // implementation("com.mikepenz:google-font-awesome-typeface:6.5.1.0-kotlin@aar")
 
+    testImplementation("junit:junit:4.13.2")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

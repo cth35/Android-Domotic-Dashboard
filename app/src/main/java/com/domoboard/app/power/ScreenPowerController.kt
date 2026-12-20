@@ -9,7 +9,6 @@ import android.content.Intent
 import android.util.Log
 import com.domoboard.app.MainActivity
 import com.domoboard.app.model.AppSettings
-import java.util.Calendar
 
 /**
  * Plans the off/on alarms via AlarmManager (survives
@@ -46,8 +45,18 @@ object ScreenPowerController {
 
         if (!settings.nightModeEnabled || !settings.nightScreenOffEnabled) return
 
-        scheduleNextOccurrence(context, alarmManager, settings.nightStartHour, ScreenAlarmReceiver.ACTION_SCREEN_OFF, REQUEST_CODE_OFF)
-        scheduleNextOccurrence(context, alarmManager, settings.nightEndHour, ScreenAlarmReceiver.ACTION_SCREEN_ON, REQUEST_CODE_ON)
+        val startMinuteOfDay = settings.nightStartHour.coerceIn(0, 23) * 60 + settings.nightStartMinute.coerceIn(0, 59)
+        val endMinuteOfDay = settings.nightEndHour.coerceIn(0, 23) * 60 + settings.nightEndMinute.coerceIn(0, 59)
+        if (startMinuteOfDay == endMinuteOfDay) return
+
+        scheduleNextOccurrence(
+            context, alarmManager, settings.nightStartHour, settings.nightStartMinute,
+            ScreenAlarmReceiver.ACTION_SCREEN_OFF, REQUEST_CODE_OFF
+        )
+        scheduleNextOccurrence(
+            context, alarmManager, settings.nightEndHour, settings.nightEndMinute,
+            ScreenAlarmReceiver.ACTION_SCREEN_ON, REQUEST_CODE_ON
+        )
     }
 
     fun cancelAlarms(context: Context, alarmManager: AlarmManager? = null) {
@@ -62,10 +71,11 @@ object ScreenPowerController {
         context: Context,
         alarmManager: AlarmManager,
         hour: Int,
+        minute: Int,
         action: String,
         requestCode: Int
     ) {
-        val triggerAt = nextOccurrenceMillis(hour.coerceIn(0, 23))
+        val triggerAt = NightModeSchedule.nextOccurrenceMillis(hour, minute)
         val pendingIntent = pendingIntentFor(context, action, requestCode)
         runCatching {
             alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
@@ -75,20 +85,6 @@ object ScreenPowerController {
             // planning nothing at all.
             runCatching { alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent) }
         }
-    }
-
-    private fun nextOccurrenceMillis(hour: Int): Long {
-        val now = Calendar.getInstance()
-        val target = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        if (target.timeInMillis <= now.timeInMillis) {
-            target.add(Calendar.DAY_OF_YEAR, 1)
-        }
-        return target.timeInMillis
     }
 
     private fun pendingIntentFor(context: Context, action: String, requestCode: Int): PendingIntent {

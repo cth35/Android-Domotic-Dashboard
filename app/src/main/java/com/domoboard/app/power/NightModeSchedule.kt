@@ -3,30 +3,56 @@ package com.domoboard.app.power
 import com.domoboard.app.model.AppSettings
 import java.util.Calendar
 
-/**
- * Calcul pur (aucune dependance Android) de la plage "nuit" configuree.
- * Gere le cas ou la plage traverse minuit (ex 22h -> 7h).
- */
+/** Minute-precision local-time schedules, including ranges that cross midnight. */
 object NightModeSchedule {
 
-    fun isNightNow(settings: AppSettings, hour: Int = currentHour()): Boolean {
+    fun isNightNow(settings: AppSettings, now: Calendar = Calendar.getInstance()): Boolean {
         if (!settings.nightModeEnabled) return false
-        return isHourInNightRange(hour, settings.nightStartHour, settings.nightEndHour)
+        return isTimeInNightRange(
+            hour = now.get(Calendar.HOUR_OF_DAY),
+            minute = now.get(Calendar.MINUTE),
+            startHour = settings.nightStartHour,
+            startMinute = settings.nightStartMinute,
+            endHour = settings.nightEndHour,
+            endMinute = settings.nightEndMinute
+        )
     }
 
-    fun isHourInNightRange(hour: Int, startHour: Int, endHour: Int): Boolean {
-        val start = startHour.coerceIn(0, 23)
-        val end = endHour.coerceIn(0, 23)
-        return if (start == end) {
-            false // plage nulle : jamais nuit, evite une ambiguite (24h "nuit" vs jamais)
-        } else if (start < end) {
-            hour in start until end
-        } else {
-            // La plage traverse minuit (ex 22 -> 7) : nuit si on est
-            // apres le debut OU avant la fin.
-            hour >= start || hour < end
+    /** The start is included, the end is excluded, and an empty range is inactive. */
+    fun isTimeInNightRange(
+        hour: Int,
+        minute: Int,
+        startHour: Int,
+        startMinute: Int,
+        endHour: Int,
+        endMinute: Int
+    ): Boolean {
+        val current = minuteOfDay(hour, minute)
+        val start = minuteOfDay(startHour, startMinute)
+        val end = minuteOfDay(endHour, endMinute)
+        return when {
+            start == end -> false
+            start < end -> current in start until end
+            else -> current >= start || current < end
         }
     }
 
-    private fun currentHour(): Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    fun isHourInNightRange(hour: Int, startHour: Int, endHour: Int): Boolean =
+        isTimeInNightRange(hour, 0, startHour, 0, endHour, 0)
+
+    fun nextOccurrenceMillis(hour: Int, minute: Int, now: Calendar = Calendar.getInstance()): Long {
+        val target = (now.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, hour.coerceIn(0, 23))
+            set(Calendar.MINUTE, minute.coerceIn(0, 59))
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (target.timeInMillis <= now.timeInMillis) {
+            target.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return target.timeInMillis
+    }
+
+    private fun minuteOfDay(hour: Int, minute: Int): Int =
+        hour.coerceIn(0, 23) * 60 + minute.coerceIn(0, 59)
 }

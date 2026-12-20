@@ -134,8 +134,19 @@ renderer uses the corresponding minimum or maximum of the available history.
 ## Night mode
 
 In Settings, enable night mode and set its start/end times and target
-brightness. Dimming applies to the app window and does not require special
-permissions. The schedule can cross midnight.
+brightness. Tap a time to select hours (00–23) and minutes (00–59) using the
+two wheels, then confirm. Cancel leaves that time unchanged. Save the settings
+to apply the schedule.
+
+Dimming applies to the app window and does not require special permissions.
+The schedule can cross midnight (for example, 22:30 to 07:15). The start is
+included and the end is excluded; identical start and end times disable the
+night interval. Older configurations without minutes keep their existing
+whole-hour schedules.
+
+In the JSON settings, minutes use `nightStartMinute` and `nightEndMinute`,
+alongside `nightStartHour` and `nightEndHour`. Both minute fields default to
+`0` when omitted. The same times control optional screen shutdown and wake-up.
 
 Optional **real screen shutdown** is a separate advanced setting. It requires
 explicit Android Device Admin approval and may also require exact-alarm access

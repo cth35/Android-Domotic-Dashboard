@@ -41,8 +41,10 @@ data class AppSettings(
 
     // --- Night mode (dimming + planned shutdown) ---
     val nightModeEnabled: Boolean = false,
-    val nightStartHour: Int = 22,   // 0-23, start hour (can cross midnight if > nightStartHour)
-    val nightEndHour: Int = 7,      // 0-23, end hour
+    val nightStartHour: Int = 22,   // 0-23; the schedule can cross midnight
+    val nightStartMinute: Int = 0,  // 0-59; absent in older configurations
+    val nightEndHour: Int = 7,      // 0-23
+    val nightEndMinute: Int = 0,    // 0-59; absent in older configurations
     val nightBrightness: Float = 0.03f,   // 0.01-1.0, brightness during the night
     // Actual shutdown (not just dimming) via administrator
     // rights — see NightModeSchedule and DeviceAdmin. Disabled

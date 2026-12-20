@@ -10,8 +10,9 @@
 - Gradle wrapper 8.7; open the repository root in Android Studio.
 - Build a debug APK with `./gradlew assembleDebug`.
 
-The project has no documented unit-test suite. Run the relevant Gradle build
-and test tasks when validating changes.
+Run `./gradlew :app:testDebugUnitTest` for the local unit tests.
+`NightModeScheduleTest` covers minute boundaries, overnight and empty ranges,
+alarm dates, and JSON compatibility with older configurations.
 
 ## Architecture
 
@@ -127,10 +128,16 @@ on the target Domoticz version when diagnosing payload incompatibility.
 
 ## Night mode and screen power
 
-`NightModeSchedule` is a pure Kotlin hour-range helper and supports schedules
-that cross midnight. `NightModeEffect` applies the configured brightness to
-the current activity window and checks every 60 seconds; it does not need
-device-admin privileges.
+`NightModeSchedule` is a pure Kotlin helper with minute precision and supports
+schedules that cross midnight. Settings use `nightStartHour` /
+`nightStartMinute` and `nightEndHour` / `nightEndMinute`; minutes default to
+zero for compatibility with existing configurations. The start is inclusive,
+the end is exclusive, and equal start/end times produce an empty interval.
+
+`NightModeEffect` applies the configured brightness to the current activity
+window immediately after settings change and at each minute boundary; it does
+not need device-admin privileges. Screen off/on alarms use the same hour and
+minute values; an empty interval cancels both alarms.
 
 Actual screen shutdown uses `AlarmManager` plus
 `DevicePolicyManager.lockNow()`, so it is best-effort and requires explicit

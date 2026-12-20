@@ -1,10 +1,12 @@
 package com.domoboard.app.ui.dashboard
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import com.domoboard.app.model.AppSettings
 import com.domoboard.app.power.NightModeSchedule
 import kotlinx.coroutines.delay
@@ -16,16 +18,18 @@ import kotlinx.coroutines.delay
  * system, so always reliable unlike actual shutdown
  * (see ScreenPowerController for this more fragile part).
  *
- * Checks every 60s rather than continuously: largely sufficient
- * for a transition that plays out to the hour, avoids waking up
- * the composition unnecessarily.
+ * Checks on each minute boundary and immediately after settings change.
  */
 @Composable
 fun NightModeEffect(settings: AppSettings) {
-    val context = LocalContext.current
-    val activity = context as? Activity ?: return
+    // LocalContext is a localized configuration context, not necessarily an Activity.
+    val activity = LocalView.current.context.findActivity() ?: return
 
-    LaunchedEffect(settings.nightModeEnabled, settings.nightStartHour, settings.nightEndHour, settings.nightBrightness) {
+    LaunchedEffect(
+        activity, settings.nightModeEnabled,
+        settings.nightStartHour, settings.nightStartMinute,
+        settings.nightEndHour, settings.nightEndMinute, settings.nightBrightness
+    ) {
         while (true) {
             val isNight = NightModeSchedule.isNightNow(settings)
             val targetBrightness = if (isNight) {
@@ -41,7 +45,13 @@ fun NightModeEffect(settings: AppSettings) {
                 window.attributes = params
             }
 
-            delay(60_000L)
+            delay(60_000L - System.currentTimeMillis() % 60_000L)
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

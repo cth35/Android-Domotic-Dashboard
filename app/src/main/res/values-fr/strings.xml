@@ -226,7 +226,10 @@
     <string name="connection_test_auth_failed">Authentification refusée. Vérifiez les identifiants et les droits d’accès.</string>
     <string name="connection_test_invalid_response">Le serveur ne renvoie pas une réponse Domoticz valide.</string>
     <string name="connection_test_unreachable">Impossible de joindre le serveur sous 10 secondes. Vérifiez l’adresse, le port et le réseau.</string>
-    <string name="settings_hour">%1$02d:00</string>
+    <string name="settings_time">%1$02d:%2$02d</string>
+    <string name="time_hours">Heures</string>
+    <string name="time_minutes">Minutes</string>
+    <string name="time_component">%1$02d</string>
     <string name="night_schedule_summary">%1$s → %2$s · %3$d%%</string>
     <string name="appearance_summary">Arrondi : %1$d dp · Flash : %2$s</string>
     <string name="standard_rtsp_player">Lecteur standard (libVLC)</string>
@@ -239,7 +242,7 @@
     <string name="preview_flash">Tester le flash néon</string>
     <string name="preview_flash_disabled">Activez le flash néon ci-dessus pour le prévisualiser.</string>
     <string name="night_schedule_overnight">Fin le lendemain.</string>
-    <string name="night_schedule_empty">Heures de début et de fin identiques : le mode nuit ne s’activera pas.</string>
+    <string name="night_schedule_empty">Horaires de début et de fin identiques : le mode nuit ne s’activera pas.</string>
     <string name="resize_widget_hint">Faites glisser pour redimensionner le widget</string>
     <string name="connection_host_label">Adresse / hôte</string>
     <string name="connection_authentication">Authentification (optionnelle)</string>
