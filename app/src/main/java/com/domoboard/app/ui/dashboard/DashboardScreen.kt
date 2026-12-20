@@ -418,12 +418,19 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
             currentSparklineGradient = widget.source?.sparklineGradient,
             currentSparklineMinTemp = widget.source?.sparklineMinTemp,
             currentSparklineMaxTemp = widget.source?.sparklineMaxTemp,
+            currentCameraUrl = widget.source?.url,
+            currentCameraRtspUrl = widget.source?.rtspUrl,
+            currentCameraRefreshSeconds = widget.source?.refreshSeconds,
+            currentCameraImageScale = widget.source?.imageScale,
+            currentCameraUseRtspNative = widget.source?.useRtspClientNative,
+            currentCameraTriggerId = widget.source?.triggerId,
+            currentCameraAutoCloseSeconds = widget.source?.autoCloseSeconds,
             currentLabel = widget.label ?: "",
             currentBackgroundColor = widget.backgroundColor,
             currentBackgroundAlpha = widget.backgroundAlpha,
             currentUpdateFlashEnabled = widget.updateFlashEnabled,
             fallbackName = entry?.fallbackName,
-            onSave = { newLabel, newBgColor, newBgAlpha, newSensorMode, newUpdateFlashEnabled, sparklineGradient, sparklineMinTemp, sparklineMaxTemp ->
+            onSave = { newLabel, newBgColor, newBgAlpha, newSensorMode, newUpdateFlashEnabled, sparklineGradient, sparklineMinTemp, sparklineMaxTemp, cameraUrl, cameraRtspUrl, cameraRefreshSeconds, cameraImageScale, cameraUseRtspNative, cameraTriggerId, cameraAutoCloseSeconds ->
                 viewModel.updateWidgetConfig(
                     widgetId = widget.id,
                     newLabel = newLabel,
@@ -433,7 +440,14 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                     newUpdateFlashEnabled = newUpdateFlashEnabled,
                     sparklineGradient = sparklineGradient,
                     sparklineMinTemp = sparklineMinTemp,
-                    sparklineMaxTemp = sparklineMaxTemp
+                    sparklineMaxTemp = sparklineMaxTemp,
+                    cameraUrl = cameraUrl,
+                    cameraRtspUrl = cameraRtspUrl,
+                    cameraRefreshSeconds = cameraRefreshSeconds,
+                    cameraImageScale = cameraImageScale,
+                    cameraUseRtspNative = cameraUseRtspNative,
+                    cameraTriggerId = cameraTriggerId,
+                    cameraAutoCloseSeconds = cameraAutoCloseSeconds
                 )
                 renameWidgetTarget = null
             },

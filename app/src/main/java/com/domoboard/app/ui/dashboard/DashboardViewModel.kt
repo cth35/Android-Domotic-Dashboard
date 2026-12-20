@@ -674,7 +674,14 @@ class DashboardViewModel(
         newUpdateFlashEnabled: Boolean? = null,
         sparklineGradient: Boolean? = null,
         sparklineMinTemp: Float? = null,
-        sparklineMaxTemp: Float? = null
+        sparklineMaxTemp: Float? = null,
+        cameraUrl: String? = null,
+        cameraRtspUrl: String? = null,
+        cameraRefreshSeconds: Int? = null,
+        cameraImageScale: String? = null,
+        cameraUseRtspNative: Boolean? = null,
+        cameraTriggerId: String? = null,
+        cameraAutoCloseSeconds: Int? = null
     ) {
         val current = repository.current()
         val pageIndex = current.pageIndexOf(widgetId) ?: return
@@ -683,21 +690,46 @@ class DashboardViewModel(
         val trimmedLabel = newLabel?.trim()?.ifBlank { null }
         val trimmedColor = newBackgroundColor?.trim()?.ifBlank { null }
         val trimmedSensorMode = newSensorMode?.trim()?.ifBlank { null }
+        val trimmedCameraUrl = cameraUrl?.trim()?.ifBlank { null }
+        val trimmedCameraRtspUrl = cameraRtspUrl?.trim()?.ifBlank { null }
+        val trimmedCameraTriggerId = cameraTriggerId?.trim()?.ifBlank { null }
+        val trimmedCameraImageScale = cameraImageScale?.trim()?.ifBlank { null }
 
         val updatedWidgets = page.widgets.map { widget ->
             if (widget.id == widgetId) {
-                val hasSourceParams = trimmedSensorMode != null || sparklineGradient == true || sparklineMinTemp != null || sparklineMaxTemp != null
+                val hasCameraParams = widget.widgetType == WidgetType.CAMERA ||
+                    trimmedCameraUrl != null || trimmedCameraRtspUrl != null ||
+                    cameraRefreshSeconds != null || trimmedCameraImageScale != null ||
+                    cameraUseRtspNative != null || trimmedCameraTriggerId != null ||
+                    cameraAutoCloseSeconds != null
+                val hasSourceParams = trimmedSensorMode != null ||
+                    sparklineGradient == true || sparklineMinTemp != null ||
+                    sparklineMaxTemp != null || hasCameraParams
                 val updatedSource = widget.source?.copy(
                     sensorMode = trimmedSensorMode,
                     sparklineGradient = sparklineGradient,
                     sparklineMinTemp = sparklineMinTemp,
-                    sparklineMaxTemp = sparklineMaxTemp
+                    sparklineMaxTemp = sparklineMaxTemp,
+                    url = trimmedCameraUrl,
+                    rtspUrl = trimmedCameraRtspUrl,
+                    refreshSeconds = cameraRefreshSeconds,
+                    imageScale = trimmedCameraImageScale,
+                    useRtspClientNative = cameraUseRtspNative,
+                    triggerId = trimmedCameraTriggerId,
+                    autoCloseSeconds = cameraAutoCloseSeconds
                 ) ?: if (hasSourceParams) {
                     WidgetSource(
                         sensorMode = trimmedSensorMode,
                         sparklineGradient = sparklineGradient,
                         sparklineMinTemp = sparklineMinTemp,
-                        sparklineMaxTemp = sparklineMaxTemp
+                        sparklineMaxTemp = sparklineMaxTemp,
+                        url = trimmedCameraUrl,
+                        rtspUrl = trimmedCameraRtspUrl,
+                        refreshSeconds = cameraRefreshSeconds,
+                        imageScale = trimmedCameraImageScale,
+                        useRtspClientNative = cameraUseRtspNative,
+                        triggerId = trimmedCameraTriggerId,
+                        autoCloseSeconds = cameraAutoCloseSeconds
                     )
                 } else null
                 widget.copy(

@@ -80,12 +80,19 @@ fun EditWidgetNameDialog(
     currentSparklineGradient: Boolean? = null,
     currentSparklineMinTemp: Float? = null,
     currentSparklineMaxTemp: Float? = null,
+    currentCameraUrl: String? = null,
+    currentCameraRtspUrl: String? = null,
+    currentCameraRefreshSeconds: Int? = null,
+    currentCameraImageScale: String? = null,
+    currentCameraUseRtspNative: Boolean? = null,
+    currentCameraTriggerId: String? = null,
+    currentCameraAutoCloseSeconds: Int? = null,
     currentLabel: String,
     currentBackgroundColor: String? = null,
     currentBackgroundAlpha: Float? = null,
     currentUpdateFlashEnabled: Boolean? = null,
     fallbackName: String?,
-    onSave: (label: String, backgroundColor: String?, backgroundAlpha: Float?, sensorMode: String?, updateFlashEnabled: Boolean, sparklineGradient: Boolean?, sparklineMinTemp: Float?, sparklineMaxTemp: Float?) -> Unit,
+    onSave: (label: String, backgroundColor: String?, backgroundAlpha: Float?, sensorMode: String?, updateFlashEnabled: Boolean, sparklineGradient: Boolean?, sparklineMinTemp: Float?, sparklineMaxTemp: Float?, cameraUrl: String?, cameraRtspUrl: String?, cameraRefreshSeconds: Int?, cameraImageScale: String?, cameraUseRtspNative: Boolean?, cameraTriggerId: String?, cameraAutoCloseSeconds: Int?) -> Unit,
     onDismiss: () -> Unit
 ) {
     var labelText by remember { mutableStateOf(currentLabel) }
@@ -96,6 +103,15 @@ fun EditWidgetNameDialog(
     var sparklineGradient by remember { mutableStateOf(currentSparklineGradient == true) }
     var sparklineMinTempText by remember { mutableStateOf(currentSparklineMinTemp?.toString() ?: "16") }
     var sparklineMaxTempText by remember { mutableStateOf(currentSparklineMaxTemp?.toString() ?: "28") }
+    var cameraUrlText by remember { mutableStateOf(currentCameraUrl ?: "") }
+    var cameraRtspUrlText by remember { mutableStateOf(currentCameraRtspUrl ?: "") }
+    var cameraRefreshText by remember { mutableStateOf((currentCameraRefreshSeconds ?: 30).toString()) }
+    var cameraImageScaleText by remember { mutableStateOf(currentCameraImageScale ?: "crop") }
+    var cameraUseRtspNativeText by remember {
+        mutableStateOf(if (currentCameraUseRtspNative == null) "inherit" else if (currentCameraUseRtspNative) "native" else "vlc")
+    }
+    var cameraTriggerIdText by remember { mutableStateOf(currentCameraTriggerId ?: "") }
+    var cameraAutoCloseText by remember { mutableStateOf((currentCameraAutoCloseSeconds ?: 60).toString()) }
     // Auto-expand the palette when the current color is a custom/non-quick one
     var showAllColors by remember {
         mutableStateOf(
@@ -105,6 +121,7 @@ fun EditWidgetNameDialog(
 
     val scrollState = rememberScrollState()
     val isSensor = widgetType == WidgetType.SENSOR
+    val isCamera = widgetType == WidgetType.CAMERA
 
     val previewColor = remember(colorHexText, alphaValue) {
         if (colorHexText.isBlank()) parseWidgetBackgroundColor("#1B1C20", alphaValue)
@@ -129,6 +146,13 @@ fun EditWidgetNameDialog(
         sparklineGradient = false
         sparklineMinTempText = "16"
         sparklineMaxTempText = "28"
+        cameraUrlText = ""
+        cameraRtspUrlText = ""
+        cameraRefreshText = "30"
+        cameraImageScaleText = "crop"
+        cameraUseRtspNativeText = "inherit"
+        cameraTriggerIdText = ""
+        cameraAutoCloseText = "60"
         showAllColors = false
     }
 
@@ -296,6 +320,108 @@ fun EditWidgetNameDialog(
                             modifier = Modifier.weight(1f)
                         )
                     }
+                }
+
+                if (isCamera) {
+                    Spacer(Modifier.height(20.dp))
+                    SectionLabel("Paramètres caméra")
+                    Spacer(Modifier.height(8.dp))
+
+                    CameraTextField(
+                        label = "URL snapshot JPEG",
+                        value = cameraUrlText,
+                        placeholder = "http://192.168.1.50/snapshot.jpg",
+                        onValueChange = { cameraUrlText = it }
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    CameraTextField(
+                        label = "URL flux RTSP",
+                        value = cameraRtspUrlText,
+                        placeholder = "rtsp://192.168.1.50:554/stream1",
+                        onValueChange = { cameraRtspUrlText = it }
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        CameraNumberField(
+                            label = "Actualisation (sec)",
+                            value = cameraRefreshText,
+                            onValueChange = { cameraRefreshText = it.filter(Char::isDigit).take(4) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        CameraNumberField(
+                            label = "Fermeture auto (sec)",
+                            value = cameraAutoCloseText,
+                            onValueChange = { cameraAutoCloseText = it.filter(Char::isDigit).take(5) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                    SectionLabel("Affichage snapshot")
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(SurfaceVariantDark)
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        CameraSegment(
+                            title = "Recadrer",
+                            selected = cameraImageScaleText == "crop",
+                            onClick = { cameraImageScaleText = "crop" },
+                            modifier = Modifier.weight(1f)
+                        )
+                        CameraSegment(
+                            title = "Afficher tout",
+                            selected = cameraImageScaleText == "fit",
+                            onClick = { cameraImageScaleText = "fit" },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                    SectionLabel("Lecteur RTSP")
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(SurfaceVariantDark)
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        CameraSegment(
+                            title = "Global",
+                            selected = cameraUseRtspNativeText == "inherit",
+                            onClick = { cameraUseRtspNativeText = "inherit" },
+                            modifier = Modifier.weight(1f)
+                        )
+                        CameraSegment(
+                            title = "libVLC",
+                            selected = cameraUseRtspNativeText == "vlc",
+                            onClick = { cameraUseRtspNativeText = "vlc" },
+                            modifier = Modifier.weight(1f)
+                        )
+                        CameraSegment(
+                            title = "Natif",
+                            selected = cameraUseRtspNativeText == "native",
+                            onClick = { cameraUseRtspNativeText = "native" },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    CameraTextField(
+                        label = "Idx déclencheur Domoticz (optionnel)",
+                        value = cameraTriggerIdText,
+                        placeholder = "idx:24",
+                        onValueChange = { cameraTriggerIdText = it }
+                    )
                 }
 
                 // --- Background color ---
@@ -557,11 +683,22 @@ fun EditWidgetNameDialog(
                                 labelText,
                                 colorHexText.ifBlank { null },
                                 if (alphaValue < 0.99f) alphaValue else 1.0f,
-                                sensorModeText.ifBlank { "temp" },
+                                if (widgetType == WidgetType.SENSOR) sensorModeText.ifBlank { "temp" } else null,
                                 updateFlashEnabled,
                                 sparklineGradient,
                                 sparklineMinTempText.toFloatOrNull(),
-                                sparklineMaxTempText.toFloatOrNull()
+                                sparklineMaxTempText.toFloatOrNull(),
+                                cameraUrlText.trim().ifBlank { null },
+                                cameraRtspUrlText.trim().ifBlank { null },
+                                cameraRefreshText.toIntOrNull()?.coerceIn(5, 3600),
+                                if (isCamera) cameraImageScaleText else null,
+                                when {
+                                    !isCamera || cameraUseRtspNativeText == "inherit" -> null
+                                    cameraUseRtspNativeText == "native" -> true
+                                    else -> false
+                                },
+                                cameraTriggerIdText.trim().ifBlank { null },
+                                cameraAutoCloseText.toIntOrNull()?.coerceIn(0, 3600)
                             )
                         }
                         .padding(vertical = 13.dp),
@@ -817,4 +954,101 @@ private fun checkmarkTint(hex: String): Color {
         return if (luminance < 140) TextPrimary else Color.Black
     }
     return TextPrimary
+}
+
+@Composable
+private fun CameraTextField(
+    label: String,
+    value: String,
+    placeholder: String,
+    onValueChange: (String) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            color = TextSecondary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(SurfaceVariantDark)
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                if (value.isEmpty()) {
+                    Text(text = placeholder, color = TextMuted, fontSize = 13.sp)
+                }
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    textStyle = TextStyle(color = TextPrimary, fontSize = 13.sp),
+                    cursorBrush = SolidColor(AccentBlue),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CameraNumberField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            color = TextSecondary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(SurfaceVariantDark)
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+        ) {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                textStyle = TextStyle(color = TextPrimary, fontSize = 13.sp),
+                cursorBrush = SolidColor(AccentBlue),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun CameraSegment(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(9.dp))
+            .background(if (selected) AccentBlue else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = title,
+            color = if (selected) TextPrimary else TextSecondary,
+            fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+        )
+    }
 }
