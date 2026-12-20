@@ -247,11 +247,18 @@ format (before multi-page) **will not be migrated automatically** —
 ## CI/CD & Automated Release Pipeline (`.github/workflows/build-apk.yml`)
 
 The repository includes a complete GitHub Actions workflow for automated building and release distribution:
-- **Builds**: Compiles `debug` and `release-unsigned` APKs on Ubuntu using Java 17 and Gradle 8.7.
+- **Builds**: Compiles a debug APK and a signed release APK on Ubuntu using Java 17 and Gradle 8.7.
 - **Triggers**:
   - Manual trigger via **Workflow Dispatch** (generates downloadable `apk.zip` artifacts).
   - Automated trigger on Git **Tag push** (`v1.0.0`, `v1.1.0`, etc.).
 - **Automated Releases**: Generates a GitHub Release attached with individual `.apk` binary files, ready for installation on Android tablets or phones.
+- **Release signing setup**: Before running the workflow, create a persistent Android signing key and add these repository Actions secrets under **Settings > Secrets and variables > Actions**:
+  - `ANDROID_KEYSTORE_BASE64`: Base64-encoded contents of the `.jks` keystore.
+  - `ANDROID_KEY_ALIAS`: Alias of the key in the keystore.
+  - `ANDROID_KEYSTORE_PASSWORD`: Keystore password.
+  - `ANDROID_KEY_PASSWORD`: Key password.
+
+  For example, create a key with `keytool -genkeypair -v -keystore domoboard-release.jks -alias domoboard -keyalg RSA -keysize 2048 -validity 10000`, then copy its Base64 value from PowerShell with `[Convert]::ToBase64String([IO.File]::ReadAllBytes(".\domoboard-release.jks")) | Set-Clipboard`. Keep the `.jks` and passwords backed up securely; do not commit them. The same key must be used for future releases so Android accepts them as updates to an existing installation. Until all four secrets are set, the release workflow fails with an explicit error. Local release builds remain unsigned unless the same signing environment variables are provided.
 
 ## Weather client (Open-Meteo)
 
