@@ -1,12 +1,10 @@
-# DomoBoard
+<h1><img src="app/src/main/res/mipmap-nodpi/ic_launcher.png" alt="" width="40" valign="middle"> DomoBoard</h1>
 
 An Android wall dashboard for Domoticz, built with Kotlin and Jetpack Compose.
 It combines a configurable widget grid, live device updates, weather and
 camera views, and optional night-time screen dimming.
 
-<p align="center">
-  <img src="app/src/main/res/mipmap-nodpi/ic_launcher.png" alt="DomoBoard app icon" width="260">
-</p>
+![DomoBoard dashboard running on an Android device](docs/images/dashboard-screenshot.png)
 
 ## Documentation
 
