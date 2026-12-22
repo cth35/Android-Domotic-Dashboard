@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+val releaseAbiSplits = providers.gradleProperty("releaseAbiSplits")
+    .map(String::toBoolean)
+    .getOrElse(false)
+
 val releaseKeystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
 val releaseKeystorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
 val releaseKeyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").orNull
@@ -43,6 +47,17 @@ android {
         getByName("release") {
             if (hasReleaseSigningConfig) {
                 signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
+    if (releaseAbiSplits) {
+        splits {
+            abi {
+                isEnable = true
+                reset()
+                include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+                isUniversalApk = true
             }
         }
     }

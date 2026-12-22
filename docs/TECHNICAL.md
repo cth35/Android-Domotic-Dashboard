@@ -161,8 +161,15 @@ network; it is not an HTTPS service by default.
 
 The GitHub Actions workflow is
 [`build-apk.yml`](../.github/workflows/build-apk.yml). Manual workflow dispatch
-builds APK artifacts; pushing a version tag triggers a GitHub Release.
-The workflow builds with Java 17 and Gradle 8.7.
+builds signed release APK artifacts; pushing a version tag publishes them to
+GitHub Releases. The workflow builds with Java 17 and Gradle 8.7 and publishes
+three files: `DomoBoard-armeabi-v7a.apk`, `DomoBoard-arm64-v8a.apk`, and
+`DomoBoard-universal.apk`. The universal APK includes both ARM and both x86
+architectures. Debug builds are available locally for development.
+
+Use `./gradlew :app:assembleRelease -PreleaseAbiSplits=true` to reproduce the
+ABI splits locally. Gradle also emits individual x86 and x86_64 APKs with
+this option; GitHub distributes those architectures via the universal APK.
 
 Release signing uses repository Actions secrets: `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_PASSWORD`.

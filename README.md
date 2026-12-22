@@ -16,11 +16,17 @@ camera views, and optional night-time screen dimming.
 
 ## Quick start
 
-1. Install a release APK, or open this repository in Android Studio.
+1. Install a release APK using the table below, or open this repository in Android Studio.
 2. In the app settings, enter the Domoticz host and port (default `8080`),
    then save.
 3. Enter edit mode to add Domoticz devices, a custom IP camera, or arrange the
    dashboard. See the [user guide](docs/USER_GUIDE.md) for details.
+
+| APK | Choose this for |
+| --- | --- |
+| `DomoBoard-armeabi-v7a.apk` | 32-bit ARM devices, including the Samsung Galaxy Tab A 10.5 (SM-T590) on its stock firmware |
+| `DomoBoard-arm64-v8a.apk` | Android devices whose OS supports 64-bit ARM apps |
+| `DomoBoard-universal.apk` | x86 or x86_64 devices, or when the device architecture is unknown |
 
 The app requires Android 7.0 (API 24) or later. Gradle wrapper: 8.7.
 
