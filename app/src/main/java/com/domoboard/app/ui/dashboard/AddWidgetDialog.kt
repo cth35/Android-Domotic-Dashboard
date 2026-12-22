@@ -34,7 +34,7 @@ fun AddWidgetDialog(
     onSelectScene: (DiscoveredDomoticzScene) -> Unit,
     onAddCamera: () -> Unit,
     onDismiss: () -> Unit
-) {
+) = DashboardModalTheme {
     var searchQuery by remember { mutableStateOf("") }
 
     val filteredDevices = remember(devices, searchQuery) {
@@ -55,14 +55,14 @@ fun AddWidgetDialog(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(16.dp))
-                .background(SurfaceDark)
+                .background(ModalSurface)
                 .heightIn(max = 540.dp)
                 .fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = stringResource(R.string.add_widget),
-                    color = TextPrimary,
+                    fontFamily = ModalHeadingFont, text = stringResource(R.string.add_widget),
+                    color = ModalText,
                     fontSize = 16.sp,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
@@ -70,26 +70,26 @@ fun AddWidgetDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.search_device), color = TextMuted, fontSize = 13.sp) },
+                    placeholder = { Text(stringResource(R.string.search_device), color = ModalSecondaryText, fontSize = 13.sp) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AccentBlue,
+                        focusedBorderColor = ModalAccent,
                         unfocusedBorderColor = Color.Transparent,
-                        cursorColor = AccentBlue,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary,
-                        focusedContainerColor = SurfaceVariantDark,
-                        unfocusedContainerColor = SurfaceVariantDark
+                        cursorColor = ModalAccent,
+                        focusedTextColor = ModalText,
+                        unfocusedTextColor = ModalText,
+                        focusedContainerColor = ModalSurfaceVariant,
+                        unfocusedContainerColor = ModalSurfaceVariant
                     ),
                     shape = RoundedCornerShape(10.dp),
                     singleLine = true,
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = ModalSecondaryText, modifier = Modifier.size(18.dp)) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear), tint = TextSecondary, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear), tint = ModalSecondaryText, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -100,7 +100,7 @@ fun AddWidgetDialog(
                         val clockName = stringResource(R.string.clock)
                         Text(
                             text = stringResource(R.string.system),
-                            color = TextSecondary,
+                            color = ModalSecondaryText,
                             fontSize = 10.sp,
                             modifier = Modifier.padding(vertical = 6.dp)
                         )
@@ -120,19 +120,19 @@ fun AddWidgetDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(Icons.Default.Schedule, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Schedule, contentDescription = null, tint = ModalAccent, modifier = Modifier.size(18.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = stringResource(R.string.clock_date), color = TextPrimary, fontSize = 13.sp)
-                                Text(text = stringResource(R.string.clock_description), color = TextSecondary, fontSize = 10.sp)
+                                Text(text = stringResource(R.string.clock_date), color = ModalText, fontSize = 13.sp)
+                                Text(text = stringResource(R.string.clock_description), color = ModalSecondaryText, fontSize = 10.sp)
                             }
-                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = ModalSecondaryText, modifier = Modifier.size(16.dp))
                         }
                     }
 
                     item {
                         Text(
                             text = stringResource(R.string.custom_camera),
-                            color = TextSecondary,
+                            color = ModalSecondaryText,
                             fontSize = 10.sp,
                             modifier = Modifier.padding(vertical = 6.dp)
                         )
@@ -145,12 +145,12 @@ fun AddWidgetDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(Icons.Filled.Videocam, contentDescription = null, tint = AccentBlue, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.Videocam, contentDescription = null, tint = ModalAccent, modifier = Modifier.size(18.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = stringResource(R.string.ip_camera), color = TextPrimary, fontSize = 13.sp)
-                                Text(text = stringResource(R.string.camera_configure_description), color = TextSecondary, fontSize = 10.sp)
+                                Text(text = stringResource(R.string.ip_camera), color = ModalText, fontSize = 13.sp)
+                                Text(text = stringResource(R.string.camera_configure_description), color = ModalSecondaryText, fontSize = 10.sp)
                             }
-                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = ModalSecondaryText, modifier = Modifier.size(16.dp))
                         }
                     }
 
@@ -163,7 +163,7 @@ fun AddWidgetDialog(
                                 Text(
                                     text = if (searchQuery.isBlank()) stringResource(R.string.no_domoticz_devices)
                                     else stringResource(R.string.no_search_results, searchQuery),
-                                    color = TextSecondary,
+                                    color = ModalSecondaryText,
                                     fontSize = 12.sp
                                 )
                             }
@@ -174,7 +174,7 @@ fun AddWidgetDialog(
                         item {
                             Text(
                                 text = stringResource(R.string.scenes_groups, filteredScenes.size),
-                                color = TextSecondary,
+                                color = ModalSecondaryText,
                                 fontSize = 10.sp,
                                 modifier = Modifier.padding(vertical = 6.dp)
                             )
@@ -188,7 +188,7 @@ fun AddWidgetDialog(
                         item {
                             Text(
                                 text = stringResource(R.string.devices_count, filteredDevices.size),
-                                color = TextSecondary,
+                                color = ModalSecondaryText,
                                 fontSize = 10.sp,
                                 modifier = Modifier.padding(vertical = 6.dp)
                             )
@@ -216,14 +216,14 @@ private fun DeviceRow(device: DiscoveredDomoticzDevice, onClick: () -> Unit) {
     ) {
         Icon(iconFor(device), contentDescription = null, tint = colorFor(device), modifier = Modifier.size(18.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = device.name, color = TextPrimary, fontSize = 13.sp)
+            Text(text = device.name, color = ModalText, fontSize = 13.sp)
             Text(
                 text = deviceDescription(device),
-                color = TextSecondary,
+                color = ModalSecondaryText,
                 fontSize = 10.sp
             )
         }
-        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = TextSecondary, modifier = Modifier.size(16.dp))
+        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = ModalSecondaryText, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -240,14 +240,14 @@ private fun SceneRow(scene: DiscoveredDomoticzScene, onClick: () -> Unit) {
     ) {
         Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(18.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = scene.name, color = TextPrimary, fontSize = 13.sp)
+            Text(text = scene.name, color = ModalText, fontSize = 13.sp)
             Text(
                 text = if (scene.isGroup) stringResource(R.string.group_on_off) else stringResource(R.string.scene_trigger),
-                color = TextSecondary,
+                color = ModalSecondaryText,
                 fontSize = 10.sp
             )
         }
-        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = TextSecondary, modifier = Modifier.size(16.dp))
+        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), tint = ModalSecondaryText, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -284,20 +284,22 @@ private fun iconFor(device: DiscoveredDomoticzDevice): ImageVector {
     }
 }
 
+@Composable
 private fun colorFor(type: WidgetType): androidx.compose.ui.graphics.Color = when (type) {
     WidgetType.LIGHT -> AccentGreen
     WidgetType.DIMMER -> AccentGreen
     WidgetType.COLOR_LIGHT -> AccentOrange
     WidgetType.THERMOSTAT -> AccentOrange
-    WidgetType.SHUTTER -> TextPrimary
-    WidgetType.LOCK -> TextPrimary
-    WidgetType.SENSOR -> AccentBlue
+    WidgetType.SHUTTER -> ModalText
+    WidgetType.LOCK -> ModalText
+    WidgetType.SENSOR -> ModalAccent
     WidgetType.SCENE -> AccentGreen
-    WidgetType.FORECAST -> AccentBlue
-    WidgetType.CLOCK -> AccentBlue
-    else -> TextMuted
+    WidgetType.FORECAST -> ModalAccent
+    WidgetType.CLOCK -> ModalAccent
+    else -> ModalSecondaryText
 }
 
+@Composable
 private fun colorFor(device: DiscoveredDomoticzDevice): androidx.compose.ui.graphics.Color {
     if (device.widgetType != WidgetType.SENSOR) return colorFor(device.widgetType)
 
@@ -306,8 +308,8 @@ private fun colorFor(device: DiscoveredDomoticzDevice): androidx.compose.ui.grap
         SensorMeasurement.TEMPERATURE, SensorMeasurement.UV -> AccentOrange
         SensorMeasurement.ENERGY -> AccentGreen
         SensorMeasurement.HUMIDITY, SensorMeasurement.RAIN,
-        SensorMeasurement.VOLTAGE, SensorMeasurement.PRESSURE -> AccentBlue
-        SensorMeasurement.WIND, SensorMeasurement.OTHER -> TextSecondary
+        SensorMeasurement.VOLTAGE, SensorMeasurement.PRESSURE -> ModalAccent
+        SensorMeasurement.WIND, SensorMeasurement.OTHER -> ModalSecondaryText
     }
 }
 

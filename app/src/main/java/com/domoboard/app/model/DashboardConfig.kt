@@ -16,7 +16,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class DashboardConfig(
     val settings: AppSettings = AppSettings(),
-    val pages: List<DashboardPage> = listOf(DashboardPage())
+    val pages: List<DashboardPage> = listOf(DashboardPage()),
+    val theme: DashboardTheme = DashboardTheme(),
+    val savedThemes: Map<String, DashboardTheme> = emptyMap()
 )
 
 /**

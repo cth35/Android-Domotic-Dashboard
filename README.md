@@ -4,12 +4,13 @@ An Android wall dashboard for Domoticz, built with Kotlin and Jetpack Compose.
 It combines a configurable widget grid, live device updates, weather and
 camera views, and optional night-time screen dimming.
 
-![DomoBoard dashboard running on an Android device](docs/images/dashboard-screenshot.png)
+![DomoBoard dashboard running on an Android device](docs/images/theme-midnight-roboto.png)
 
 ## Documentation
 
 - [User guide](docs/USER_GUIDE.md): installation, Domoticz setup, widgets,
-  cameras, weather and night mode.
+  cameras, weather, [theme screenshots](docs/USER_GUIDE.md#dashboard-themes)
+  and night mode.
 - [Technical documentation](docs/TECHNICAL.md): architecture, configuration
   format, integrations, build and release pipeline.
 

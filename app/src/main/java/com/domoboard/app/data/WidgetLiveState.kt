@@ -23,7 +23,8 @@ sealed class WidgetLiveState {
         val vigilanceLevel: Int? = null, // 1: Vert, 2: Jaune, 3: Orange, 4: Rouge
         val vigilanceColorName: String? = null,
         val vigilancePhenomenons: List<Pair<String, Int>> = emptyList(), // name -> colorId
-        val vigilanceDetails: List<VigilanceDetail> = emptyList()
+        val vigilanceDetails: List<VigilanceDetail> = emptyList(),
+        val windDirection: Double? = null // Degrees clockwise from north, where the wind comes from.
     ) : WidgetLiveState()
 
     data class VigilanceDetail(
@@ -101,7 +102,8 @@ data class ForecastPeriod(
     val weatherCode: Int?,
     val condition: String,
     val precipProb: Int? = null,
-    val windSpeed: Double? = null
+    val windSpeed: Double? = null,
+    val windDirection: Double? = null
 )
 
 /**

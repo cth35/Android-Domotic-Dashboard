@@ -19,9 +19,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.domoboard.app.R
 import com.domoboard.app.ui.theme.AccentGreen
-import com.domoboard.app.ui.theme.SurfaceDark
-import com.domoboard.app.ui.theme.SurfaceVariantDark
-import com.domoboard.app.ui.theme.TextPrimary
 
 @Composable
 fun SelectorAdjustDialog(
@@ -30,12 +27,12 @@ fun SelectorAdjustDialog(
     levels: List<String>,
     onLevelChange: (Int) -> Unit,
     onDismiss: () -> Unit
-) {
+) = DashboardModalTheme {
     Dialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(16.dp))
-                .background(SurfaceDark)
+                .background(ModalSurface)
                 .fillMaxWidth()
                 .padding(vertical = 16.dp)
         ) {
@@ -44,8 +41,8 @@ fun SelectorAdjustDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = label,
-                    color = TextPrimary,
+                    fontFamily = ModalHeadingFont, text = label,
+                    color = ModalText,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 16.dp)
@@ -69,7 +66,7 @@ fun SelectorAdjustDialog(
                         ) {
                             Text(
                                 text = name,
-                                color = if (isSelected) AccentGreen else TextPrimary,
+                                color = if (isSelected) AccentGreen else ModalText,
                                 fontSize = 15.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                             )
@@ -83,11 +80,11 @@ fun SelectorAdjustDialog(
                     modifier = Modifier
                         .padding(horizontal = 24.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(SurfaceVariantDark)
+                        .background(ModalSurfaceVariant)
                         .clickable(onClick = onDismiss)
                         .padding(horizontal = 32.dp, vertical = 12.dp)
                 ) {
-                    Text(stringResource(R.string.cancel), color = TextPrimary, fontSize = 14.sp)
+                    Text(stringResource(R.string.cancel), color = ModalText, fontSize = 14.sp)
                 }
             }
         }

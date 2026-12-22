@@ -23,10 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.domoboard.app.R
-import com.domoboard.app.ui.theme.AccentBlue
-import com.domoboard.app.ui.theme.SurfaceDark
-import com.domoboard.app.ui.theme.SurfaceVariantDark
-import com.domoboard.app.ui.theme.TextPrimary
 
 @Composable
 fun ThermostatAdjustDialog(
@@ -34,14 +30,14 @@ fun ThermostatAdjustDialog(
     currentSetpoint: Float,
     onConfirm: (Float) -> Unit,
     onDismiss: () -> Unit
-) {
+) = DashboardModalTheme {
     var value by remember { mutableStateOf(currentSetpoint) }
 
     Dialog(onDismissRequest = onDismiss) {
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(16.dp))
-                .background(SurfaceDark)
+                .background(ModalSurface)
                 .fillMaxWidth()
         ) {
             Column(
@@ -50,7 +46,7 @@ fun ThermostatAdjustDialog(
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(text = label, color = TextPrimary, fontSize = 14.sp)
+                Text(fontFamily = ModalHeadingFont, text = label, color = ModalText, fontSize = 14.sp)
 
                 Spacer(Modifier.height(16.dp))
 
@@ -59,15 +55,15 @@ fun ThermostatAdjustDialog(
                     horizontalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
                     IconButton(onClick = { value = (value - 0.5f).coerceAtLeast(5f) }) {
-                        Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease), tint = TextPrimary)
+                        Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease), tint = ModalText)
                     }
                     Text(
                         text = "%.1f°C".format(value),
-                        color = TextPrimary,
-                        fontSize = 28.sp
+                        color = ModalText,
+                        fontFamily = ModalValueFont, fontSize = 28.sp
                     )
                     IconButton(onClick = { value = (value + 0.5f).coerceAtMost(30f) }) {
-                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase), tint = TextPrimary)
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase), tint = ModalText)
                     }
                 }
 
@@ -77,20 +73,20 @@ fun ThermostatAdjustDialog(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(SurfaceVariantDark)
+                            .background(ModalSurfaceVariant)
                             .clickable(onClick = onDismiss)
                             .padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
-                        Text(stringResource(R.string.cancel), color = TextPrimary, fontSize = 13.sp)
+                        Text(stringResource(R.string.cancel), color = ModalText, fontSize = 13.sp)
                     }
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(AccentBlue)
+                            .background(ModalAccent)
                             .clickable(onClick = { onConfirm(value) })
                             .padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
-                        Text(stringResource(R.string.confirm), color = TextPrimary, fontSize = 13.sp)
+                        Text(stringResource(R.string.confirm), color = ModalOnAccent, fontSize = 13.sp)
                     }
                 }
             }

@@ -3,6 +3,9 @@ package com.domoboard.app.ui.dashboard
 import android.content.Context
 import com.domoboard.app.R
 
+// Open-Meteo reports the bearing the wind comes from. The arrow shows where it goes.
+internal fun windArrowRotation(direction: Double): Float = ((direction + 180.0) % 360.0).toFloat()
+
 internal fun localizedVigilanceColor(context: Context, level: Int?): String =
     context.getString(
         when (level) {

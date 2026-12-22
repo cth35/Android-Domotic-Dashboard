@@ -1,5 +1,6 @@
 package com.domoboard.app.ui.dashboard
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
@@ -69,6 +70,15 @@ private val HANDLE_SIZE = 22.dp
 @Composable
 fun DashboardScreen(viewModel: DashboardViewModel) {
     val config by viewModel.config.collectAsState()
+    CompositionLocalProvider(LocalDashboardTheme provides config.theme) {
+        DashboardContent(viewModel, config)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun DashboardContent(viewModel: DashboardViewModel, config: com.domoboard.app.model.DashboardConfig) {
+    var showAppearance by rememberSaveable { mutableStateOf(false) }
     val pages = config.pages
     val widgetStates by viewModel.widgetStates.collectAsState()
     val sparklines by viewModel.sparklines.collectAsState()
@@ -82,6 +92,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
     var cameraModalWidget by remember { mutableStateOf<WidgetConfig?>(null) }
     var thermostatModalWidget by remember { mutableStateOf<WidgetConfig?>(null) }
     var weatherModalWidget by remember { mutableStateOf<WidgetConfig?>(null) }
+    var showWeatherForecast by remember { mutableStateOf(false) }
     var lightModalWidget by remember { mutableStateOf<WidgetConfig?>(null) }
     var selectorModalWidget by remember { mutableStateOf<WidgetConfig?>(null) }
     var managePageIndex by remember { mutableStateOf<Int?>(null) }
@@ -154,7 +165,7 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
             }
 
             if (pages.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize().background(BackgroundDark))
+                Box(modifier = Modifier.fillMaxSize().background(LocalDashboardTheme.current.background.asThemeColor(BackgroundDark)))
             } else {
                 HorizontalPager(
                     state = pagerState,
@@ -184,7 +195,8 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                             sparkline = sparklines[widgetConfig.id],
                             sunrise = sunrise,
                             sunset = sunset,
-                            globalFlashEnabled = config.settings.widgetUpdateFlashEnabled,
+                            globalFlashEnabled = config.theme.updateFlashEnabled
+                                ?: config.settings.widgetUpdateFlashEnabled,
                             cornerRadiusDp = config.settings.widgetCornerRadiusDp,
                             onClick = when {
                                 isEditMode -> null
@@ -333,6 +345,10 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
     if (showSettingsDialog) {
         SettingsDialog(
             initial = config.settings,
+            onAppearance = { showAppearance = true },
+            appearanceSummary = config.savedThemes.entries.firstOrNull { it.value == config.theme }?.key
+                ?: dashboardThemePresets().firstOrNull { it.second == config.theme }?.first
+                ?: stringResource(R.string.theme_custom),
             pages = pages,
             onManagePage = { index -> managePageIndex = index },
             onAddPage = { viewModel.addPage() },
@@ -341,6 +357,21 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
                 showSettingsDialog = false
             },
             onDismiss = { showSettingsDialog = false }
+        )
+    }
+
+    if (showAppearance) {
+        AppearanceDialog(
+            active = config.theme,
+            saved = config.savedThemes,
+            defaultUpdateFlashEnabled = config.settings.widgetUpdateFlashEnabled,
+            onSave = viewModel::saveTheme,
+            onDelete = viewModel::deleteTheme,
+            onApply = {
+                viewModel.applyTheme(it)
+                showAppearance = false
+            },
+            onDismiss = { showAppearance = false }
         )
     }
 
@@ -372,10 +403,25 @@ fun DashboardScreen(viewModel: DashboardViewModel) {
 
     weatherModalWidget?.let { widget ->
         val state = widgetStates[widget.id]?.state
-        if (state is WidgetLiveState.Weather) {
+        if (showWeatherForecast) {
+            var retry by remember(widget) { mutableIntStateOf(0) }
+            var loading by remember(widget, retry) { mutableStateOf(true) }
+            var forecast by remember(widget, retry) { mutableStateOf<WidgetLiveState.Forecast?>(null) }
+            LaunchedEffect(widget, retry) {
+                forecast = viewModel.loadWeatherForecast(widget)
+                loading = false
+            }
+            ForecastDetailsModal(
+                label = stringResource(R.string.seven_day_forecast),
+                state = forecast,
+                onDismiss = { showWeatherForecast = false },
+                loading = loading,
+                onRetry = { retry++ }
+            )
+        } else if (state is WidgetLiveState.Weather) {
             WeatherDetailsModal(
-                label = widget.label ?: stringResource(R.string.weather),
                 state = state,
+                onShowForecast = { showWeatherForecast = true },
                 onDismiss = { weatherModalWidget = null }
             )
         } else if (state is WidgetLiveState.Forecast) {
@@ -605,7 +651,7 @@ private fun DashboardGrid(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundDark)
+            .background(LocalDashboardTheme.current.background.asThemeColor(BackgroundDark))
             .padding(12.dp)
             .onSizeChanged { 
                 containerWidthPx = it.width

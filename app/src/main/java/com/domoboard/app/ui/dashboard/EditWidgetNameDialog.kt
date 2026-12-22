@@ -96,7 +96,7 @@ fun EditWidgetNameDialog(
     fallbackName: String?,
     onSave: (label: String, backgroundColor: String?, backgroundAlpha: Float?, sensorMode: String?, updateFlashEnabled: Boolean, sparklineGradient: Boolean?, sparklineMinTemp: Float?, sparklineMaxTemp: Float?, cameraUrl: String?, cameraRtspUrl: String?, cameraRefreshSeconds: Int?, cameraImageScale: String?, cameraUseRtspNative: Boolean?, cameraTriggerId: String?, cameraAutoCloseSeconds: Int?) -> Unit,
     onDismiss: () -> Unit
-) {
+) = DashboardModalTheme {
     var labelText by remember { mutableStateOf(currentLabel) }
     var colorHexText by remember { mutableStateOf(currentBackgroundColor ?: "") }
     var alphaValue by remember { mutableFloatStateOf(currentBackgroundAlpha ?: 1.0f) }
@@ -168,7 +168,7 @@ fun EditWidgetNameDialog(
                 .widthIn(max = 420.dp)
                 .heightIn(max = 700.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(SurfaceDark)
+                .background(ModalSurface)
         ) {
             // ---------- Header (pinned) ----------
             Row(
@@ -179,15 +179,15 @@ fun EditWidgetNameDialog(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.widget_settings),
-                        color = TextPrimary,
+                        fontFamily = ModalHeadingFont, text = stringResource(R.string.widget_settings),
+                        color = ModalText,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
                     )
                     if (!fallbackName.isNullOrBlank()) {
                         Text(
                             text = stringResource(R.string.original_name, fallbackName),
-                            color = TextSecondary,
+                            color = ModalSecondaryText,
                             fontSize = 11.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -197,7 +197,7 @@ fun EditWidgetNameDialog(
                 if (isDirty) {
                     Text(
                         text = stringResource(R.string.reset),
-                        color = AccentBlue,
+                        color = ModalAccent,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
@@ -225,7 +225,7 @@ fun EditWidgetNameDialog(
                     label = labelText.ifBlank { fallbackName ?: stringResource(R.string.widget_name) },
                     isSensor = isSensor,
                     sensorMode = sensorModeText,
-                    background = previewColor ?: SurfaceDark,
+                    background = previewColor ?: ModalSurface,
                     modifier = Modifier.size(width = 170.dp, height = 108.dp)
                 )
             }
@@ -246,7 +246,7 @@ fun EditWidgetNameDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(SurfaceVariantDark)
+                        .background(ModalSurfaceVariant)
                         .padding(start = 14.dp, end = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -254,7 +254,7 @@ fun EditWidgetNameDialog(
                         if (labelText.isEmpty()) {
                             Text(
                                 text = fallbackName ?: stringResource(R.string.widget_name),
-                                color = TextMuted,
+                                color = ModalSecondaryText,
                                 fontSize = 14.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -263,8 +263,8 @@ fun EditWidgetNameDialog(
                         BasicTextField(
                             value = labelText,
                             onValueChange = { labelText = it },
-                            textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
-                            cursorBrush = SolidColor(AccentBlue),
+                            textStyle = TextStyle(color = ModalText, fontFamily = ModalBodyFont, fontSize = 14.sp),
+                            cursorBrush = SolidColor(ModalAccent),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -280,7 +280,7 @@ fun EditWidgetNameDialog(
                             Icon(
                                 imageVector = Icons.Filled.Close,
                                 contentDescription = stringResource(R.string.clear),
-                                tint = TextSecondary,
+                                tint = ModalSecondaryText,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -296,7 +296,7 @@ fun EditWidgetNameDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(SurfaceVariantDark)
+                            .background(ModalSurfaceVariant)
                             .padding(3.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
@@ -368,7 +368,7 @@ fun EditWidgetNameDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(SurfaceVariantDark)
+                            .background(ModalSurfaceVariant)
                             .padding(3.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
@@ -393,7 +393,7 @@ fun EditWidgetNameDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(SurfaceVariantDark)
+                            .background(ModalSurfaceVariant)
                             .padding(3.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
@@ -460,14 +460,14 @@ fun EditWidgetNameDialog(
                 ) {
                     Text(
                         text = stringResource(if (showAllColors) R.string.fewer_colors else R.string.more_colors),
-                        color = AccentBlue,
+                        color = ModalAccent,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Icon(
                         imageVector = if (showAllColors) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                         contentDescription = null,
-                        tint = AccentBlue,
+                        tint = ModalAccent,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -478,7 +478,7 @@ fun EditWidgetNameDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(SurfaceVariantDark)
+                            .background(ModalSurfaceVariant)
                             .border(
                                 width = 1.dp,
                                 color = if (showHexError) AccentRed else Color.Transparent,
@@ -497,7 +497,7 @@ fun EditWidgetNameDialog(
                         Spacer(Modifier.width(10.dp))
                         Box(modifier = Modifier.weight(1f)) {
                             if (colorHexText.isEmpty()) {
-                                Text(text = stringResource(R.string.hex_code), color = TextMuted, fontSize = 13.sp)
+                                Text(text = stringResource(R.string.hex_code), color = ModalSecondaryText, fontSize = 13.sp)
                             }
                             BasicTextField(
                                 value = colorHexText,
@@ -509,8 +509,8 @@ fun EditWidgetNameDialog(
                                     }
                                     colorHexText = withHash.take(9)
                                 },
-                                textStyle = TextStyle(color = TextPrimary, fontSize = 13.sp),
-                                cursorBrush = SolidColor(AccentBlue),
+                                textStyle = TextStyle(color = ModalText, fontFamily = ModalBodyFont, fontSize = 13.sp),
+                                cursorBrush = SolidColor(ModalAccent),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -528,12 +528,12 @@ fun EditWidgetNameDialog(
                     SectionLabel(stringResource(R.string.opacity))
                     Text(
                         text = "${(alphaValue * 100).roundToInt()}%",
-                        color = TextPrimary,
+                        color = ModalText,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(SurfaceVariantDark)
+                            .background(ModalSurfaceVariant)
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
@@ -543,9 +543,9 @@ fun EditWidgetNameDialog(
                     valueRange = 0.0f..1.0f,
                     modifier = Modifier.fillMaxWidth(),
                     colors = SliderDefaults.colors(
-                        thumbColor = AccentBlue,
-                        activeTrackColor = AccentBlue,
-                        inactiveTrackColor = SurfaceVariantDark
+                        thumbColor = ModalAccent,
+                        activeTrackColor = ModalAccent,
+                        inactiveTrackColor = ModalSurfaceVariant
                     )
                 )
 
@@ -557,17 +557,17 @@ fun EditWidgetNameDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(SurfaceVariantDark)
+                        .background(ModalSurfaceVariant)
                         .clickable { updateFlashEnabled = !updateFlashEnabled }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = stringResource(R.string.neon_flash_effect), color = TextPrimary, fontSize = 14.sp)
+                    Text(text = stringResource(R.string.neon_flash_effect), color = ModalText, fontSize = 14.sp)
                     Switch(
                         checked = updateFlashEnabled,
                         onCheckedChange = { updateFlashEnabled = it },
-                        colors = SwitchDefaults.colors(checkedTrackColor = AccentBlue)
+                        colors = SwitchDefaults.colors(checkedTrackColor = ModalAccent)
                     )
                 }
 
@@ -580,19 +580,19 @@ fun EditWidgetNameDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(SurfaceVariantDark)
+                            .background(ModalSurfaceVariant)
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(text = stringResource(R.string.gradient_blue_red), color = TextPrimary, fontSize = 14.sp)
-                            Text(text = stringResource(R.string.temperature_gradient_description), color = TextSecondary, fontSize = 11.sp)
+                            Text(text = stringResource(R.string.gradient_blue_red), color = ModalText, fontSize = 14.sp)
+                            Text(text = stringResource(R.string.temperature_gradient_description), color = ModalSecondaryText, fontSize = 11.sp)
                         }
                         Switch(
                             checked = sparklineGradient,
                             onCheckedChange = { sparklineGradient = it },
-                            colors = SwitchDefaults.colors(checkedTrackColor = AccentBlue)
+                            colors = SwitchDefaults.colors(checkedTrackColor = ModalAccent)
                         )
                     }
 
@@ -603,42 +603,42 @@ fun EditWidgetNameDialog(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.minimum_threshold_c), color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.minimum_threshold_c), color = ModalSecondaryText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.height(4.dp))
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(SurfaceVariantDark)
+                                        .background(ModalSurfaceVariant)
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     BasicTextField(
                                         value = sparklineMinTempText,
                                         onValueChange = { sparklineMinTempText = it },
-                                        textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
-                                        cursorBrush = SolidColor(AccentBlue),
+                                        textStyle = TextStyle(color = ModalText, fontFamily = ModalBodyFont, fontSize = 14.sp),
+                                        cursorBrush = SolidColor(ModalAccent),
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                 }
                             }
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.maximum_threshold_c), color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.maximum_threshold_c), color = ModalSecondaryText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.height(4.dp))
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(SurfaceVariantDark)
+                                        .background(ModalSurfaceVariant)
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     BasicTextField(
                                         value = sparklineMaxTempText,
                                         onValueChange = { sparklineMaxTempText = it },
-                                        textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
-                                        cursorBrush = SolidColor(AccentBlue),
+                                        textStyle = TextStyle(color = ModalText, fontFamily = ModalBodyFont, fontSize = 14.sp),
+                                        cursorBrush = SolidColor(ModalAccent),
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth()
                                     )
@@ -656,7 +656,7 @@ fun EditWidgetNameDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(SurfaceVariantDark)
+                    .background(ModalSurfaceVariant)
             )
             Row(
                 modifier = Modifier
@@ -668,18 +668,18 @@ fun EditWidgetNameDialog(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(SurfaceVariantDark)
+                        .background(ModalSurfaceVariant)
                         .clickable(onClick = onDismiss)
                         .padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(stringResource(R.string.cancel), color = TextSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.cancel), color = ModalSecondaryText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Box(
                     modifier = Modifier
                         .weight(1.5f)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (hexIsValid) AccentBlue else AccentBlue.copy(alpha = 0.35f))
+                        .background(if (hexIsValid) ModalAccent else ModalAccent.copy(alpha = 0.35f))
                         .clickable(enabled = hexIsValid) {
                             onSave(
                                 labelText,
@@ -706,7 +706,7 @@ fun EditWidgetNameDialog(
                         .padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(stringResource(R.string.save), color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.save), color = if (hexIsValid) ModalOnAccent else ModalText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -717,7 +717,7 @@ fun EditWidgetNameDialog(
 private fun SectionLabel(text: String) {
     Text(
         text = text.uppercase(),
-        color = TextSecondary,
+        color = ModalSecondaryText,
         fontSize = 11.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 0.8.sp
@@ -743,7 +743,7 @@ private fun WidgetPreviewCard(
     ) {
         Text(
             text = label,
-            color = TextPrimary,
+            color = ModalText,
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -753,7 +753,7 @@ private fun WidgetPreviewCard(
         )
         Text(
             text = stringResource(R.string.just_now),
-            color = TextSecondary,
+            color = ModalSecondaryText,
             fontSize = 10.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
@@ -776,12 +776,12 @@ private fun WidgetPreviewCard(
 @Composable
 private fun PreviewSensorValue(mode: String) {
     if (mode == "humidity") {
-        Text(text = "58%", color = TextPrimary, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(text = "58%", color = ModalText, fontSize = 30.sp, fontWeight = FontWeight.Bold)
     } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "22,2", color = TextPrimary, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(text = "22,2", color = ModalText, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Box {
-                Text(text = "°", color = TextPrimary, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text(text = "°", color = ModalText, fontSize = 30.sp, fontWeight = FontWeight.Bold)
                 if (mode == "both") {
                     Row(
                         modifier = Modifier
@@ -799,7 +799,7 @@ private fun PreviewSensorValue(mode: String) {
                         Spacer(Modifier.width(1.dp))
                         Text(
                             text = "58%",
-                            color = TextSecondary,
+                            color = ModalSecondaryText,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
@@ -840,10 +840,10 @@ private fun SensorModeSegment(
     modifier: Modifier = Modifier
 ) {
     val background by animateColorAsState(
-        targetValue = if (isSelected) AccentBlue else Color.Transparent,
+        targetValue = if (isSelected) ModalAccent else Color.Transparent,
         label = "segmentBackground"
     )
-    val foreground = if (isSelected) TextPrimary else TextSecondary
+    val foreground = if (isSelected) ModalText else ModalSecondaryText
 
     Row(
         modifier = modifier
@@ -885,7 +885,7 @@ private fun SwatchFrame(
         modifier = Modifier
             .size(36.dp)
             .clip(CircleShape)
-            .then(if (isSelected) Modifier.border(2.dp, AccentBlue, CircleShape) else Modifier)
+            .then(if (isSelected) Modifier.border(2.dp, ModalAccent, CircleShape) else Modifier)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
         content = content
@@ -902,14 +902,14 @@ private fun DefaultColorButton(
             modifier = Modifier
                 .size(26.dp)
                 .clip(CircleShape)
-                .background(SurfaceVariantDark)
+                .background(ModalSurfaceVariant)
                 .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Filled.FormatColorReset,
                 contentDescription = stringResource(R.string.default_color),
-                tint = TextSecondary,
+                tint = ModalSecondaryText,
                 modifier = Modifier.size(14.dp)
             )
         }
@@ -922,7 +922,7 @@ private fun BgPresetButton(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val color = parseWidgetBackgroundColor(hex, 1.0f) ?: SurfaceDark
+    val color = parseWidgetBackgroundColor(hex, 1.0f) ?: ModalSurface
     val checkTint = remember(hex) { checkmarkTint(hex) }
 
     SwatchFrame(isSelected = isSelected, onClick = onClick) {
@@ -953,9 +953,9 @@ private fun checkmarkTint(hex: String): Color {
         val g = clean.substring(2, 4).toIntOrNull(16) ?: 0
         val b = clean.substring(4, 6).toIntOrNull(16) ?: 0
         val luminance = 0.299 * r + 0.587 * g + 0.114 * b
-        return if (luminance < 140) TextPrimary else Color.Black
+        return if (luminance < 140) Color.White else Color.Black
     }
-    return TextPrimary
+    return Color.White
 }
 
 @Composable
@@ -968,7 +968,7 @@ private fun CameraTextField(
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = label,
-            color = TextSecondary,
+            color = ModalSecondaryText,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -977,18 +977,18 @@ private fun CameraTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
-                .background(SurfaceVariantDark)
+                .background(ModalSurfaceVariant)
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
             Box(modifier = Modifier.weight(1f)) {
                 if (value.isEmpty()) {
-                    Text(text = placeholder, color = TextMuted, fontSize = 13.sp)
+                    Text(text = placeholder, color = ModalSecondaryText, fontSize = 13.sp)
                 }
                 BasicTextField(
                     value = value,
                     onValueChange = onValueChange,
-                    textStyle = TextStyle(color = TextPrimary, fontSize = 13.sp),
-                    cursorBrush = SolidColor(AccentBlue),
+                    textStyle = TextStyle(color = ModalText, fontFamily = ModalBodyFont, fontSize = 13.sp),
+                    cursorBrush = SolidColor(ModalAccent),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1007,7 +1007,7 @@ private fun CameraNumberField(
     Column(modifier = modifier) {
         Text(
             text = label,
-            color = TextSecondary,
+            color = ModalSecondaryText,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -1016,14 +1016,14 @@ private fun CameraNumberField(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
-                .background(SurfaceVariantDark)
+                .background(ModalSurfaceVariant)
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
-                textStyle = TextStyle(color = TextPrimary, fontSize = 13.sp),
-                cursorBrush = SolidColor(AccentBlue),
+                textStyle = TextStyle(color = ModalText, fontFamily = ModalBodyFont, fontSize = 13.sp),
+                cursorBrush = SolidColor(ModalAccent),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -1041,14 +1041,14 @@ private fun CameraSegment(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(9.dp))
-            .background(if (selected) AccentBlue else Color.Transparent)
+            .background(if (selected) ModalAccent else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = title,
-            color = if (selected) TextPrimary else TextSecondary,
+            color = if (selected) ModalOnAccent else ModalSecondaryText,
             fontSize = 11.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
         )

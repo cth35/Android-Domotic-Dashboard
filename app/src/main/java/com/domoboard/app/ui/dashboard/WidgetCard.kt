@@ -29,10 +29,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -139,9 +143,24 @@ fun WidgetCard(
     // We stay on a uniform dark background like HomeHabit, except for
     // custom background color or specific feedback (e.g., lock alert).
     val customBg = parseWidgetBackgroundColor(config.backgroundColor, config.backgroundAlpha)
-    val backgroundColor = customBg ?: when (config.widgetType) {
-        WidgetType.LOCK -> if (lock?.isLocked == false) AccentRedSurface else SurfaceDark
-        else -> SurfaceDark
+    val theme = LocalDashboardTheme.current
+    val cardBorder = theme.cardBorder.asThemeColor(Color.Transparent)
+    val themedCard = theme.cards.asThemeColor(SurfaceDark)
+    val backgroundColor = when {
+        config.widgetType == WidgetType.LOCK && lock?.isLocked == false -> AccentRedSurface
+        cardBorder != Color.Transparent -> themedCard
+        else -> customBg ?: themedCard
+    }
+    val lightCard = cardBorder != Color.Transparent && backgroundColor.luminance() > 0.6f
+    val cardBackground = if (cardBorder != Color.Transparent && backgroundColor == themedCard) {
+        val bottom = if (lightCard) {
+            lerp(backgroundColor, cardBorder, 0.10f)
+        } else {
+            lerp(backgroundColor, Color.Black, 0.24f)
+        }
+        Brush.verticalGradient(listOf(backgroundColor, bottom))
+    } else {
+        SolidColor(backgroundColor)
     }
 
     val widgetFlashEnabled = config.updateFlashEnabled ?: true
@@ -170,10 +189,14 @@ fun WidgetCard(
 
     val glowColor = parseWidgetBackgroundColor(config.backgroundColor, 1f) ?: AccentBlue
 
+    val cardShape = RoundedCornerShape(cornerRadiusDp.dp)
+
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(cornerRadiusDp.dp))
-            .background(backgroundColor)
+            .then(if (lightCard) Modifier.shadow(2.dp, cardShape) else Modifier)
+            .clip(cardShape)
+            .background(cardBackground)
+            .then(if (cardBorder == Color.Transparent) Modifier else Modifier.border(1.dp, cardBorder, cardShape))
             .let {
                 if (flashAlpha > 0f) {
                     it.border(2.dp, glowColor.copy(alpha = flashAlpha), RoundedCornerShape(cornerRadiusDp.dp))
@@ -202,7 +225,8 @@ fun WidgetCard(
                 // Header: Custom label or Domoticz name fallback
                 Text(
                     text = config.label.takeIf { !it.isNullOrBlank() } ?: entry?.fallbackName ?: "",
-                    color = TextPrimary,
+                    fontFamily = LocalDashboardTheme.current.headings.font.family(),
+                    color = LocalDashboardTheme.current.headings.color.asThemeColor(TextPrimary),
                     fontSize = 16.sp,
                     lineHeight = if (config.widgetType == WidgetType.WEATHER) 20.sp else TextUnit.Unspecified,
                     fontWeight = FontWeight.SemiBold,
@@ -282,7 +306,8 @@ private fun ClockContent(sunrise: String? = null, sunset: String? = null) {
     ) {
         Text(
             text = time,
-            color = TextPrimary,
+            fontFamily = LocalDashboardTheme.current.primary.font.family(),
+            color = LocalDashboardTheme.current.primary.color.asThemeColor(TextPrimary),
             fontSize = 75.sp,
             fontWeight = FontWeight.ExtraBold,
             lineHeight = 56.sp,
@@ -290,7 +315,8 @@ private fun ClockContent(sunrise: String? = null, sunset: String? = null) {
         )
         Text(
             text = date,
-            color = TextSecondary,
+            fontFamily = LocalDashboardTheme.current.headings.font.family(),
+            color = LocalDashboardTheme.current.headings.color.asThemeColor(TextSecondary),
             fontSize = 23.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
@@ -309,13 +335,14 @@ private fun ClockContent(sunrise: String? = null, sunset: String? = null) {
                         Icon(
                             imageVector = Icons.Filled.WbSunny,
                             contentDescription = null,
-                            tint = AccentOrange,
+                            tint = LocalDashboardTheme.current.widgetAccent.asThemeColor(AccentOrange),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
                             text = sunrise,
-                            color = TextSecondary,
+                            fontFamily = LocalDashboardTheme.current.secondary.font.family(),
+                            color = LocalDashboardTheme.current.secondary.color.asThemeColor(TextSecondary),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -326,13 +353,14 @@ private fun ClockContent(sunrise: String? = null, sunset: String? = null) {
                         Icon(
                             imageVector = Icons.Filled.WbTwilight,
                             contentDescription = null,
-                            tint = AccentOrange,
+                            tint = LocalDashboardTheme.current.widgetAccent.asThemeColor(AccentOrange),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
                             text = sunset,
-                            color = TextSecondary,
+                            fontFamily = LocalDashboardTheme.current.secondary.font.family(),
+                            color = LocalDashboardTheme.current.secondary.color.asThemeColor(TextSecondary),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -376,7 +404,8 @@ private fun BinarySensorContent(state: WidgetLiveState.BinarySensor?) {
                     isOn -> stringResource(R.string.movement).uppercase()
                     else -> stringResource(R.string.no_movement).uppercase()
                 },
-                color = if (isOn) TextPrimary else TextSecondary,
+                fontFamily = LocalDashboardTheme.current.secondary.font.family(),
+                color = LocalDashboardTheme.current.secondary.color.asThemeColor(if (isOn) TextPrimary else TextSecondary),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -396,7 +425,8 @@ private fun RelativeTimeBadge(lastUpdate: Long, compact: Boolean = false) {
     }
     Text(
         text = formatRelativeTime(lastUpdate, now, context),
-        color = TextSecondary,
+        fontFamily = LocalDashboardTheme.current.secondary.font.family(),
+        color = LocalDashboardTheme.current.secondary.color.asThemeColor(TextSecondary),
         fontSize = 12.sp,
         lineHeight = if (compact) 16.sp else TextUnit.Unspecified,
         textAlign = TextAlign.Center,
@@ -434,7 +464,8 @@ private fun WeatherContent(state: WidgetLiveState.Weather?) {
             )
             Text(
                 text = state?.let { "${it.temperature}°" } ?: "--",
-                color = TextPrimary,
+                fontFamily = LocalDashboardTheme.current.primary.font.family(),
+                color = LocalDashboardTheme.current.primary.color.asThemeColor(TextPrimary),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 lineHeight = 32.sp
@@ -444,7 +475,8 @@ private fun WeatherContent(state: WidgetLiveState.Weather?) {
             text = state?.let {
                 "${stringResource(com.domoboard.app.data.weather.WeatherCodeMapper.resourceId(it.weatherCode))} · ${it.min}°/${it.max}°"
             } ?: stringResource(R.string.loading),
-            color = TextSecondary,
+            fontFamily = LocalDashboardTheme.current.secondary.font.family(),
+            color = LocalDashboardTheme.current.secondary.color.asThemeColor(TextSecondary),
             fontSize = 12.sp,
             lineHeight = 16.sp,
             textAlign = TextAlign.Center,
@@ -472,6 +504,7 @@ private fun WeatherContent(state: WidgetLiveState.Weather?) {
                     } else {
                         "${context.getString(R.string.vigilance_label)} $vigilanceColorName"
                     },
+                    fontFamily = LocalDashboardTheme.current.secondary.font.family(),
                     color = vigilanceColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
@@ -509,7 +542,12 @@ private fun ForecastContent(state: WidgetLiveState.Forecast?) {
     if (days.isEmpty()) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             WidgetIcon(Icons.Filled.Cloud, TextSecondary)
-            Text(text = stringResource(R.string.seven_day_forecast), color = TextSecondary, fontSize = 11.sp)
+            Text(
+                text = stringResource(R.string.seven_day_forecast),
+                fontFamily = LocalDashboardTheme.current.headings.font.family(),
+                color = LocalDashboardTheme.current.headings.color.asThemeColor(TextSecondary),
+                fontSize = 11.sp
+            )
         }
         return
     }
@@ -526,7 +564,8 @@ private fun ForecastContent(state: WidgetLiveState.Forecast?) {
             ) {
                 Text(
                     text = day.dayLabel,
-                    color = TextSecondary,
+                    fontFamily = LocalDashboardTheme.current.headings.font.family(),
+                    color = LocalDashboardTheme.current.headings.color.asThemeColor(TextSecondary),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -538,7 +577,8 @@ private fun ForecastContent(state: WidgetLiveState.Forecast?) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "${day.tempMax}°",
-                    color = TextPrimary,
+                    fontFamily = LocalDashboardTheme.current.primary.font.family(),
+                    color = LocalDashboardTheme.current.primary.color.asThemeColor(TextPrimary),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -560,7 +600,15 @@ private fun LightContent(config: WidgetConfig, state: WidgetLiveState.Light?) {
     } else null
 
     val isColorLight = config.widgetType == WidgetType.COLOR_LIGHT && state?.isColor == true
-    val color = if (isOn) AccentGreen else TextMuted
+    val buttons = LocalDashboardTheme.current.buttons
+    val accent = swatchColor ?: AccentGreen
+    val deviceColor = swatchColor.takeIf { buttons.followRgbColor }
+    val activeIcon = deviceColor ?: buttons.activeIcon.asThemeColor(accent)
+    val activeBackground = deviceColor?.copy(alpha = 0.3f)
+        ?: buttons.activeBackground.asThemeColor(accent.copy(alpha = 0.3f))
+    val glowColor = if (buttons.outlined) activeIcon else deviceColor ?: buttons.activeBackground.asThemeColor(activeIcon)
+    val iconColor = if (isOn) activeIcon else buttons.inactiveIcon.asThemeColor(TextSecondary)
+    val buttonBackground = if (isOn) activeBackground else buttons.inactiveBackground.asThemeColor(SurfaceVariantDark)
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
@@ -569,7 +617,6 @@ private fun LightContent(config: WidgetConfig, state: WidgetLiveState.Light?) {
                 // We remove the clip here to allow the glow to overflow
                 .drawBehind {
                     if (isOn) {
-                        val glowColor = (swatchColor ?: color)
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
@@ -585,13 +632,18 @@ private fun LightContent(config: WidgetConfig, state: WidgetLiveState.Light?) {
                     }
                 }
                 .clip(CircleShape)
-                .background(if (isOn) (swatchColor ?: color).copy(alpha = 0.3f) else SurfaceVariantDark),
+                .background(buttonBackground)
+                .then(
+                    if (buttons.outlined) {
+                        Modifier.border(1.dp, iconColor.copy(alpha = if (isOn) 1f else 0.45f), CircleShape)
+                    } else Modifier
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Filled.PowerSettingsNew,
                 contentDescription = null,
-                tint = if (isOn) (swatchColor ?: color) else TextSecondary,
+                tint = iconColor,
                 modifier = Modifier.size(28.dp)
             )
         }
@@ -614,22 +666,31 @@ private fun LightContent(config: WidgetConfig, state: WidgetLiveState.Light?) {
         }
 
         Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        val appearance = LocalDashboardTheme.current.secondary
+        val status = stringResource(if (isOn) R.string.on else R.string.off).uppercase()
+        val brightness = state?.brightness?.takeIf { isOn }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Text(
-                text = stringResource(if (isOn) R.string.on else R.string.off).uppercase(),
-                color = if (isOn) TextPrimary else TextSecondary,
+                text = buildAnnotatedString {
+                    append(status)
+                    if (brightness != null) {
+                        withStyle(SpanStyle(
+                            color = appearance.color.asThemeColor(TextSecondary),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Normal
+                        )) {
+                            append(" ($brightness%)")
+                        }
+                    }
+                },
+                textAlign = TextAlign.Center,
+                fontFamily = appearance.font.family(),
+                color = appearance.color.asThemeColor(if (isOn) TextPrimary else TextSecondary),
+                // Directional marks in localized labels must have no advance.
+                letterSpacing = 0.sp,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
-            if (isOn && state?.brightness != null) {
-                Text(
-                    text = " (${state.brightness}%)",
-                    color = TextSecondary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Normal,
-                    modifier = Modifier.padding(start = 2.dp)
-                )
-            }
         }
     }
 }
@@ -640,7 +701,8 @@ private fun ThermostatContent(config: WidgetConfig, state: WidgetLiveState.Therm
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = state?.let { String.format(Locale.US, "%.1f", it.temperature).replace(".", ",") + "°" } ?: "--",
-                color = TextPrimary,
+                fontFamily = LocalDashboardTheme.current.primary.font.family(),
+                color = LocalDashboardTheme.current.primary.color.asThemeColor(TextPrimary),
                 fontSize = 48.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -671,11 +733,12 @@ private fun ShutterButtonsContent(
     onStop: () -> Unit,
     onClose: () -> Unit
 ) {
+    val iconColor = LocalDashboardTheme.current.buttons.inactiveIcon.asThemeColor(TextPrimary)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val percent = state?.percentOpen ?: 0
         val textColor = when (percent) {
             0 -> TextSecondary
-            100 -> AccentGreen
+            100 -> openShutterColor()
             else -> AccentOrange
         }
         Text(
@@ -684,6 +747,7 @@ private fun ShutterButtonsContent(
                 100 -> stringResource(R.string.open).uppercase()
                 else -> "$percent%"
             },
+            fontFamily = LocalDashboardTheme.current.secondary.font.family(),
             color = textColor,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold
@@ -691,16 +755,27 @@ private fun ShutterButtonsContent(
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             LocalIconButton(onClick = onOpen, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Filled.KeyboardArrowUp, null, tint = TextPrimary, modifier = Modifier.size(24.dp))
+                Icon(Icons.Filled.KeyboardArrowUp, null, tint = iconColor, modifier = Modifier.size(24.dp))
             }
             LocalIconButton(onClick = onStop, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Filled.Stop, null, tint = TextPrimary, modifier = Modifier.size(24.dp))
+                Icon(Icons.Filled.Stop, null, tint = iconColor, modifier = Modifier.size(24.dp))
             }
             LocalIconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Filled.KeyboardArrowDown, null, tint = TextPrimary, modifier = Modifier.size(24.dp))
+                Icon(Icons.Filled.KeyboardArrowDown, null, tint = iconColor, modifier = Modifier.size(24.dp))
             }
         }
     }
+}
+
+@Composable
+private fun openShutterColor(): Color {
+    val theme = LocalDashboardTheme.current
+    val fallback = if (theme.cards.asThemeColor(SurfaceDark).luminance() > 0.6f) {
+        Color(0xFF007E65)
+    } else {
+        AccentGreen
+    }
+    return theme.widgetAccent.asThemeColor(fallback)
 }
 
 @Composable
@@ -709,7 +784,7 @@ private fun ShutterToggleContent(state: WidgetLiveState.Shutter?) {
     val isOpen = percent > 50
     val color = when (percent) {
         0 -> TextSecondary
-        100 -> AccentGreen
+        100 -> openShutterColor()
         else -> AccentOrange
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -721,6 +796,7 @@ private fun ShutterToggleContent(state: WidgetLiveState.Shutter?) {
         )
         Text(
             text = "$percent%",
+            fontFamily = LocalDashboardTheme.current.secondary.font.family(),
             color = color,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold
@@ -740,6 +816,7 @@ private fun LockContent(state: WidgetLiveState.Lock?) {
         )
         Text(
             text = stringResource(if (locked) R.string.locked else R.string.unlocked).uppercase(),
+            fontFamily = LocalDashboardTheme.current.secondary.font.family(),
             color = if (locked) TextSecondary else AccentRed,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
@@ -776,7 +853,8 @@ private fun SensorContent(config: WidgetConfig, state: WidgetLiveState.Sensor?, 
             // Digits only
             Text(
                 text = mainValue.replace(".", ","),
-                color = TextPrimary,
+                fontFamily = LocalDashboardTheme.current.primary.font.family(),
+                color = LocalDashboardTheme.current.primary.color.asThemeColor(TextPrimary),
                 fontSize = 48.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -792,7 +870,8 @@ private fun SensorContent(config: WidgetConfig, state: WidgetLiveState.Sensor?, 
                         if (mainUnit.isNotBlank()) {
                             Text(
                                 text = mainUnit,
-                                color = TextPrimary,
+                                fontFamily = LocalDashboardTheme.current.primary.font.family(),
+                                color = LocalDashboardTheme.current.primary.color.asThemeColor(TextPrimary),
                                 fontSize = 48.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
@@ -823,13 +902,14 @@ private fun SensorContent(config: WidgetConfig, state: WidgetLiveState.Sensor?, 
                             Icon(
                                 imageVector = Icons.Filled.WaterDrop,
                                 contentDescription = null,
-                                tint = AccentBlueMuted,
+                                tint = LocalDashboardTheme.current.widgetAccent.asThemeColor(AccentBlueMuted),
                                 modifier = Modifier.size(11.dp)
                             )
                             Spacer(Modifier.width(2.dp))
                             Text(
                                 text = "${humidityVal.toInt()}%",
-                                color = TextSecondary,
+                                fontFamily = LocalDashboardTheme.current.secondary.font.family(),
+                                color = LocalDashboardTheme.current.secondary.color.asThemeColor(TextSecondary),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1,
@@ -853,7 +933,8 @@ private fun SensorContent(config: WidgetConfig, state: WidgetLiveState.Sensor?, 
             if (kindUnit.isNotBlank() && kindUnit != "°" && kindUnit != "%") {
                 Text(
                     text = kindUnit,
-                    color = TextSecondary,
+                    fontFamily = LocalDashboardTheme.current.secondary.font.family(),
+                    color = LocalDashboardTheme.current.secondary.color.asThemeColor(TextSecondary),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -895,25 +976,37 @@ private fun SelectorDefaultContent(state: WidgetLiveState.Selector?) {
     val levelName = state?.levels?.getOrNull(levelIdx) ?: stringResource(R.string.off)
     val isOn = (state?.currentLevel ?: 0) > 0
 
+    val buttons = LocalDashboardTheme.current.buttons
+    val buttonBackground = if (isOn) buttons.activeBackground.asThemeColor(AccentGreen.copy(alpha = 0.3f))
+        else buttons.inactiveBackground.asThemeColor(SurfaceVariantDark)
+    val iconColor = if (isOn) buttons.activeIcon.asThemeColor(AccentGreen)
+        else buttons.inactiveIcon.asThemeColor(TextSecondary)
+
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(if (isOn) AccentGreen.copy(alpha = 0.3f) else SurfaceVariantDark),
+                .background(buttonBackground)
+                .then(
+                    if (buttons.outlined) {
+                        Modifier.border(1.dp, iconColor.copy(alpha = if (isOn) 1f else 0.45f), CircleShape)
+                    } else Modifier
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Filled.List,
                 contentDescription = null,
-                tint = if (isOn) AccentGreen else TextSecondary,
+                tint = iconColor,
                 modifier = Modifier.size(28.dp)
             )
         }
         Spacer(Modifier.height(6.dp))
         Text(
             text = levelName.uppercase(),
-            color = if (isOn) TextPrimary else TextSecondary,
+            fontFamily = LocalDashboardTheme.current.secondary.font.family(),
+            color = LocalDashboardTheme.current.secondary.color.asThemeColor(if (isOn) TextPrimary else TextSecondary),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -928,6 +1021,7 @@ private fun SelectorButtonsContent(
     state: WidgetLiveState.Selector?,
     onLevelChange: ((Int) -> Unit)?
 ) {
+    val buttons = LocalDashboardTheme.current.buttons
     val allLevels = state?.levels ?: emptyList()
     val whitelist = config.source?.selectorLevels
     val icons = config.source?.selectorIcons ?: emptyMap()
@@ -949,6 +1043,7 @@ private fun SelectorButtonsContent(
             val currentName = allLevels.getOrNull(currentIdx) ?: stringResource(R.string.off)
             Text(
                 text = currentName.uppercase(),
+                fontFamily = LocalDashboardTheme.current.secondary.font.family(),
                 color = if (currentLevel > 0) AccentGreen else TextSecondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -974,27 +1069,31 @@ private fun SelectorButtonsContent(
             ) {
                 rowLevels.forEach { (level, name) ->
                     val isSelected = highlightActive && level == currentLevel
+                    val iconColor = if (isSelected) buttons.activeIcon.asThemeColor(AccentGreen)
+                        else buttons.inactiveIcon.asThemeColor(TextPrimary)
                     val iconName = icons[level.toString()]
                     val icon = WidgetIcons.fromName(iconName)
 
                     LocalIconButton(
                         onClick = { onLevelChange?.invoke(level) },
                         modifier = Modifier.size(36.dp),
-                        backgroundColor = if (isSelected) AccentGreen.copy(alpha = 0.2f) else SurfaceVariantDark,
-                        borderColor = if (isSelected) AccentGreen else Color.Transparent
+                        backgroundColor = if (isSelected) buttons.activeBackground.asThemeColor(AccentGreen.copy(alpha = 0.2f))
+                            else buttons.inactiveBackground.asThemeColor(SurfaceVariantDark),
+                        borderColor = if (isSelected) iconColor else Color.Transparent
                     ) {
                         if (icon != null) {
                             Icon(
                                 imageVector = icon,
                                 contentDescription = name,
-                                tint = if (isSelected) AccentGreen else TextPrimary,
+                                tint = iconColor,
                                 modifier = Modifier.size(22.dp)
                             )
                         } else {
                             // Fallback to text if no icon
                             Text(
                                 text = name.take(3).uppercase(),
-                                color = if (isSelected) AccentGreen else TextPrimary,
+                                fontFamily = LocalDashboardTheme.current.secondary.font.family(),
+                                color = iconColor,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.ExtraBold
                             )
@@ -1054,7 +1153,8 @@ private fun SceneContent(state: WidgetLiveState.Scene?) {
         if (state?.isGroup == true) {
             Text(
                 text = stringResource(if (isOn) R.string.active else R.string.inactive).uppercase(),
-                color = TextSecondary,
+                fontFamily = LocalDashboardTheme.current.secondary.font.family(),
+                color = LocalDashboardTheme.current.secondary.color.asThemeColor(TextSecondary),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -1101,10 +1201,11 @@ private fun Sparkline(
     val maxValue = values.max()
     val range = (maxValue - minValue).takeIf { it > 0.01f } ?: 1f
 
+    val themeChartColor = LocalDashboardTheme.current.chartColor.asThemeColor(Color.Unspecified)
     Canvas(modifier = modifier) {
         val stepX = size.width / (values.size - 1)
 
-        if (gradient) {
+        if (gradient && themeChartColor == Color.Unspecified) {
             val tMin = minTemp ?: minValue
             val tMax = maxTemp ?: maxValue
             val tRange = (tMax - tMin).takeIf { it > 0.01f } ?: range
@@ -1138,9 +1239,18 @@ private fun Sparkline(
                 val y = size.height - (normalized * size.height)
                 if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
+            if (themeChartColor != Color.Unspecified) {
+                val area = Path().apply {
+                    addPath(path)
+                    lineTo(size.width, size.height)
+                    lineTo(0f, size.height)
+                    close()
+                }
+                drawPath(area, Brush.verticalGradient(listOf(themeChartColor.copy(alpha = 0.25f), Color.Transparent)))
+            }
             drawPath(
                 path = path,
-                color = color,
+                color = if (themeChartColor == Color.Unspecified) color else themeChartColor,
                 style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             )
         }
@@ -1177,9 +1287,13 @@ private fun CameraContent(config: WidgetConfig, state: WidgetLiveState.Camera?) 
             text = state?.label?.takeIf { it.isNotBlank() }
                 ?: config.label?.takeIf { it.isNotBlank() }
                 ?: stringResource(R.string.camera),
-            color = TextPrimary,
+            fontFamily = LocalDashboardTheme.current.headings.font.family(),
+            color = Color.White,
             fontSize = 11.sp,
-            modifier = Modifier.align(Alignment.BottomStart).padding(6.dp)
+            modifier = Modifier.align(Alignment.BottomStart)
+                .padding(6.dp)
+                .background(Color.Black.copy(alpha = 0.62f), RoundedCornerShape(6.dp))
+                .padding(horizontal = 6.dp, vertical = 3.dp)
         )
     }
 }
@@ -1288,10 +1402,21 @@ private fun EmptyContent() {
 
 @Composable
 private fun LocalIconButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val border = LocalDashboardTheme.current.cardBorder.asThemeColor(Color.Transparent)
+    val shape = if (border == Color.Transparent) CircleShape else RoundedCornerShape(8.dp)
+    val customBackground = LocalDashboardTheme.current.buttons.inactiveBackground.asThemeColor(Color.Unspecified)
+    val background = if (customBackground != Color.Unspecified) {
+        SolidColor(customBackground)
+    } else if (border == Color.Transparent) {
+        SolidColor(SurfaceVariantDark)
+    } else {
+        Brush.verticalGradient(listOf(Color(0xFF34434F), Color(0xFF202C35)))
+    }
     Box(
         modifier = modifier
-            .clip(CircleShape)
-            .background(SurfaceVariantDark)
+            .clip(shape)
+            .background(background)
+            .then(if (border == Color.Transparent) Modifier else Modifier.border(1.dp, border.copy(alpha = 0.55f), shape))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

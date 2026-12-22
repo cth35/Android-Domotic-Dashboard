@@ -29,12 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.domoboard.app.R
 import com.domoboard.app.model.GridConfig
-import com.domoboard.app.ui.theme.AccentBlue
 import com.domoboard.app.ui.theme.AccentRed
-import com.domoboard.app.ui.theme.SurfaceDark
-import com.domoboard.app.ui.theme.SurfaceVariantDark
-import com.domoboard.app.ui.theme.TextPrimary
-import com.domoboard.app.ui.theme.TextSecondary
 
 /**
  * Allows to rename a page or change the number of columns of its
@@ -48,7 +43,7 @@ fun PageManageDialog(
     onSave: (String, GridConfig) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit
-) {
+) = DashboardModalTheme {
     var name by remember { mutableStateOf(currentName) }
     var columns by remember { mutableIntStateOf(currentGrid.columns) }
 
@@ -56,73 +51,73 @@ fun PageManageDialog(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(16.dp))
-                .background(SurfaceDark)
+                .background(ModalSurface)
                 .fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text(text = stringResource(R.string.page_settings), color = TextPrimary, fontSize = 16.sp)
+                Text(fontFamily = ModalHeadingFont, text = stringResource(R.string.page_settings), color = ModalText, fontSize = 16.sp)
                 Spacer(Modifier.height(16.dp))
 
-                Text(text = stringResource(R.string.page_name), color = TextSecondary, fontSize = 11.sp)
+                Text(text = stringResource(R.string.page_name), color = ModalSecondaryText, fontSize = 11.sp)
                 Spacer(Modifier.height(6.dp))
                 BasicTextField(
                     value = name,
                     onValueChange = { name = it },
-                    textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
-                    cursorBrush = SolidColor(AccentBlue),
+                    textStyle = TextStyle(color = ModalText, fontFamily = ModalBodyFont, fontSize = 14.sp),
+                    cursorBrush = SolidColor(ModalAccent),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(SurfaceVariantDark)
+                        .background(ModalSurfaceVariant)
                         .padding(12.dp)
                 )
 
                 Spacer(Modifier.height(20.dp))
 
-                Text(text = stringResource(R.string.columns_density), color = TextSecondary, fontSize = 11.sp)
+                Text(text = stringResource(R.string.columns_density), color = ModalSecondaryText, fontSize = 11.sp)
                 Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(SurfaceVariantDark)
+                        .background(ModalSurfaceVariant)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     IconButton(onClick = { columns = (columns - 1).coerceAtLeast(2) }) {
-                        Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease), tint = TextPrimary)
+                        Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease), tint = ModalText)
                     }
-                    Text(text = stringResource(R.string.columns_count, columns), color = TextPrimary, fontSize = 14.sp)
+                    Text(text = stringResource(R.string.columns_count, columns), color = ModalText, fontSize = 14.sp)
                     IconButton(onClick = { columns = (columns + 1).coerceAtMost(12) }) {
-                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase), tint = TextPrimary)
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase), tint = ModalText)
                     }
                 }
 
                 Spacer(Modifier.height(20.dp))
 
                 var rows by remember { mutableIntStateOf(currentGrid.rows) }
-                Text(text = stringResource(R.string.rows_screen_height), color = TextSecondary, fontSize = 11.sp)
+                Text(text = stringResource(R.string.rows_screen_height), color = ModalSecondaryText, fontSize = 11.sp)
                 Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(SurfaceVariantDark)
+                        .background(ModalSurfaceVariant)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     IconButton(onClick = { rows = (rows - 1).coerceAtLeast(0) }) {
-                        Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease), tint = TextPrimary)
+                        Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.decrease), tint = ModalText)
                     }
                     Text(
                         text = if (rows == 0) stringResource(R.string.auto_scroll) else stringResource(R.string.rows_count, rows),
-                        color = TextPrimary,
+                        color = ModalText,
                         fontSize = 14.sp
                     )
                     IconButton(onClick = { rows = (rows + 1).coerceAtMost(12) }) {
-                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase), tint = TextPrimary)
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.increase), tint = ModalText)
                     }
                 }
 
@@ -133,19 +128,19 @@ fun PageManageDialog(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(AccentBlue)
+                            .background(ModalAccent)
                             .clickable { onSave(name, GridConfig(columns, rows)) }
                             .padding(vertical = 12.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(stringResource(R.string.save), color = TextPrimary, fontSize = 13.sp)
+                        Text(stringResource(R.string.save), color = ModalOnAccent, fontSize = 13.sp)
                     }
 
                     if (canDelete) {
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(SurfaceVariantDark)
+                                .background(ModalSurfaceVariant)
                                 .clickable(onClick = onDelete)
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             contentAlignment = Alignment.Center
@@ -163,7 +158,7 @@ fun PageManageDialog(
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(stringResource(R.string.cancel), color = TextSecondary, fontSize = 13.sp)
+                    Text(stringResource(R.string.cancel), color = ModalSecondaryText, fontSize = 13.sp)
                 }
             }
         }

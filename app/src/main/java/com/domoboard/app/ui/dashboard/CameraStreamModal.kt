@@ -53,7 +53,7 @@ fun CameraStreamModal(
     posterUrl: String?,
     useRtspClientNative: Boolean = false,
     onDismiss: () -> Unit
-) {
+) = DashboardModalTheme {
     val context = LocalContext.current
     val playerVlc = remember { if (!useRtspClientNative) RtspPlayer(context) else null }
     val playerNative = remember { if (useRtspClientNative) RtspPlayerNative() else null }
@@ -199,7 +199,7 @@ fun CameraStreamModal(
             }
 
             Text(
-                text = label,
+                fontFamily = ModalHeadingFont, text = label,
                 color = Color.White,
                 fontSize = 13.sp,
                 modifier = Modifier

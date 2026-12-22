@@ -98,6 +98,7 @@ class WeatherRepository(private val client: OpenMeteoClient) {
                                 weatherCode = current?.weatherCode,
                                 humidity = current?.humidity,
                                 windSpeed = current?.windSpeed,
+                                windDirection = current?.windDirection,
                                 sunrise = daily?.sunrise?.firstOrNull()?.let { formatTimeLabel(it) },
                                 sunset = daily?.sunset?.firstOrNull()?.let { formatTimeLabel(it) },
                                 vigilanceLevel = maxColor,
@@ -120,6 +121,12 @@ class WeatherRepository(private val client: OpenMeteoClient) {
             }
             delay(pollIntervalMs)
         }
+    }
+
+    suspend fun loadSevenDayForecast(latitude: Double, longitude: Double): WidgetLiveState.Forecast? {
+        val forecast = client.getForecast(latitude, longitude, forecastDays = 7) ?: return null
+        return buildForecastDays(forecast.daily, forecast.hourly)
+            .takeIf { it.isNotEmpty() }?.let(WidgetLiveState::Forecast)
     }
 
     private fun buildForecastDays(daily: OpenMeteoDaily?, hourly: OpenMeteoHourly?): List<ForecastDay> {
@@ -164,7 +171,8 @@ class WeatherRepository(private val client: OpenMeteoClient) {
             weatherCode = code,
             condition = WeatherCodeMapper.label(code),
             precipProb = hourly.precipProb.getOrNull(idx),
-            windSpeed = hourly.windSpeed.getOrNull(idx)
+            windSpeed = hourly.windSpeed.getOrNull(idx),
+            windDirection = hourly.windDirection.getOrNull(idx)
         )
     }
 

@@ -85,6 +85,23 @@ configuration.
 Global settings include the widget corner radius, update-flash animation and
 RTSP player choice. Individual widgets can override some display options.
 
+### Dashboard themes
+
+Open **Settings → Appearance → Presets** to preview a theme, then choose
+**Apply** to use it across the dashboard.
+
+#### Original DomoBoard
+
+![DomoBoard dashboard in its original theme](images/dashboard-screenshot.png)
+
+#### Light
+
+![DomoBoard in the Light theme, with white cards and emerald accents](images/theme-light.png)
+
+#### Midnight · Roboto
+
+![DomoBoard in the Midnight Roboto theme, with dark blue cards and mint accents](images/theme-midnight-roboto.png)
+
 ### Temperature graph colors and thresholds
 
 Temperature sensors and thermostats can color their history graphs according

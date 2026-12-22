@@ -15,7 +15,8 @@ data class OpenMeteoCurrent(
     @SerialName("temperature_2m") val temperature: Double? = null,
     @SerialName("weather_code") val weatherCode: Int? = null,
     @SerialName("relative_humidity_2m") val humidity: Int? = null,
-    @SerialName("wind_speed_10m") val windSpeed: Double? = null
+    @SerialName("wind_speed_10m") val windSpeed: Double? = null,
+    @SerialName("wind_direction_10m") val windDirection: Double? = null
 )
 
 @Serializable
@@ -36,5 +37,6 @@ data class OpenMeteoHourly(
     @SerialName("temperature_2m") val temperature: List<Double> = emptyList(),
     @SerialName("weather_code") val weatherCode: List<Int> = emptyList(),
     @SerialName("precipitation_probability") val precipProb: List<Int> = emptyList(),
-    @SerialName("wind_speed_10m") val windSpeed: List<Double> = emptyList()
+    @SerialName("wind_speed_10m") val windSpeed: List<Double> = emptyList(),
+    @SerialName("wind_direction_10m") val windDirection: List<Double?> = emptyList()
 )

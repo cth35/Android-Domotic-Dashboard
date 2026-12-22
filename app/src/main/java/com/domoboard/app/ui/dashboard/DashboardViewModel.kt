@@ -141,6 +141,12 @@ class DashboardViewModel(
         }
     }
 
+    suspend fun loadWeatherForecast(widget: WidgetConfig): WidgetLiveState.Forecast? {
+        val latitude = widget.source?.latitude ?: return null
+        val longitude = widget.source.longitude ?: return null
+        return weatherRepository.loadSevenDayForecast(latitude, longitude)
+    }
+
     /**
      * Independent of Domoticz settings (each weather widget carries its
      * own lat/lon): never needs to be manually restarted,
@@ -344,6 +350,22 @@ class DashboardViewModel(
      * connections) and relaunches polling + real-time channel with the
      * new configuration.
      */
+    fun applyTheme(theme: com.domoboard.app.model.DashboardTheme) {
+        repository.updateConfig(repository.current().copy(theme = theme))
+    }
+
+    fun saveTheme(name: String, theme: com.domoboard.app.model.DashboardTheme) {
+        val current = repository.current()
+        repository.updateConfig(current.copy(savedThemes = current.savedThemes + (name to theme)))
+    }
+
+    fun deleteTheme(name: String) {
+        val current = repository.current()
+        if (name in current.savedThemes) {
+            repository.updateConfig(current.copy(savedThemes = current.savedThemes - name))
+        }
+    }
+
     fun updateDomoticzSettings(settings: AppSettings) {
         val current = repository.current()
         repository.updateConfig(current.copy(settings = settings))
